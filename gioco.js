@@ -573,9 +573,9 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
         s.start(T + i * 0.034 + Math.random() * 0.02);
       }
     }
-    function festa(liv) {
-      if (ruolo === "tel") return;
-      if (!puo()) return;
+    function festa(liv, qui) {
+      if (ruolo === "tel" && !qui) return;
+      if (qui ? (ctx == null ? void 0 : ctx.state) !== "running" : !puo()) return;
       const T = ctx.currentTime, s = [523, 659, 784, 1047, 784, 1047, 1319, 1568];
       for (let i = 0; i < 3 + Math.min(liv, 5); i++) nota(s[i], T + i * 0.12, 0.5);
     }
@@ -1455,6 +1455,177 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     Audio3.sblocca();
     if (autoOn) tieniAcceso(true);
   });
+  const Festa = (() => {
+    var _a2, _b;
+    const MEMO = CHIAVE + "-festa";
+    let si = null, cam = "", giro = 0, traccia = null;
+    try {
+      const m = JSON.parse(localStorage.getItem(MEMO));
+      si = (_a2 = m == null ? void 0 : m.si) != null ? _a2 : null;
+      cam = (_b = m == null ? void 0 : m.cam) != null ? _b : "";
+    } catch {
+    }
+    const ricorda = () => {
+      try {
+        localStorage.setItem(MEMO, JSON.stringify({ si, cam }));
+      } catch {
+      }
+    };
+    const chiudi = () => {
+      try {
+        traccia == null ? void 0 : traccia.stop();
+      } catch {
+      }
+      traccia = null;
+    };
+    const luce = async (v) => {
+      try {
+        await traccia.applyConstraints({ advanced: [{ torch: v }] });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const apriCam = async (v) => {
+      var _a3;
+      const t = (await navigator.mediaDevices.getUserMedia({ video: v, audio: false })).getVideoTracks()[0];
+      await attendi(250);
+      if ((_a3 = t.getCapabilities) == null ? void 0 : _a3.call(t).torch) return t;
+      t.stop();
+      return null;
+    };
+    async function torcia() {
+      var _a3, _b2, _c;
+      if (!((_a3 = navigator.mediaDevices) == null ? void 0 : _a3.getUserMedia)) return null;
+      let t = null;
+      if (cam) {
+        try {
+          t = await apriCam({ deviceId: { exact: cam } });
+        } catch {
+        }
+        if (t) return t;
+      }
+      try {
+        t = await apriCam({ facingMode: "environment" });
+      } catch (e) {
+        if ((e == null ? void 0 : e.name) === "NotAllowedError") return null;
+      }
+      if (!t) {
+        let l = [];
+        try {
+          l = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput" && !/front|anteriore/i.test(d.label));
+        } catch {
+        }
+        for (const d of l) {
+          try {
+            t = await apriCam({ deviceId: { exact: d.deviceId } });
+          } catch {
+          }
+          if (t) break;
+        }
+      }
+      if (t) {
+        cam = (_c = (_b2 = t.getSettings) == null ? void 0 : _b2.call(t).deviceId) != null ? _c : "";
+        ricorda();
+      }
+      return t;
+    }
+    async function via(tit, chi, liv, volte = 8) {
+      var _a3;
+      ferma3();
+      const io = ++giro;
+      $("lampoT").textContent = tit;
+      $("lampoC").textContent = chi;
+      $("lampo").hidden = false;
+      $("lampo").classList.toggle("va", !calmo);
+      try {
+        (_a3 = navigator.vibrate) == null ? void 0 : _a3.call(navigator, Array.from({ length: volte }, () => [420, 280]).flat());
+      } catch {
+      }
+      for (let i = 0; i < Math.ceil(volte / 3); i++) setTimeout(() => {
+        if (io === giro) Audio3.festa(liv, true);
+      }, i * 2100);
+      let ok = false;
+      const t = await torcia();
+      if (io !== giro) {
+        try {
+          t == null ? void 0 : t.stop();
+        } catch {
+        }
+        return ok;
+      }
+      traccia = t;
+      for (let i = 0; i < volte && io === giro; i++) {
+        if (traccia) ok = await luce(true) || ok;
+        await attendi(350);
+        if (traccia) await luce(false);
+        await attendi(350);
+      }
+      if (io === giro) ferma3();
+      return ok;
+    }
+    function ferma3() {
+      var _a3;
+      giro++;
+      if (traccia) {
+        const t = traccia;
+        traccia = null;
+        Promise.resolve(t.applyConstraints({ advanced: [{ torch: false }] })).catch(() => {
+        }).then(() => {
+          try {
+            t.stop();
+          } catch {
+          }
+        });
+      }
+      try {
+        (_a3 = navigator.vibrate) == null ? void 0 : _a3.call(navigator, 0);
+      } catch {
+      }
+      $("lampo").hidden = true;
+    }
+    const testo = () => {
+      $("festaB").textContent = si ? "Festa sul telefono: sì" : "Festa sul telefono: no";
+    };
+    async function accendi() {
+      si = true;
+      ricorda();
+      testo();
+      Audio3.sblocca();
+      tieniAcceso(true);
+      if ($("dFesta").open) $("dFesta").close();
+      if ($("dTv").open) $("dTv").close();
+      const t = await via("Prova!", "Alla vincita fa così", 3, 3), cosa = [navigator.vibrate ? "vibra" : "", "suona", t ? "accende la torcia" : "lampeggia lo schermo"].filter(Boolean);
+      toast2("Pronto: alla vincita " + elenco(cosa) + "." + (t ? "" : " La torcia qui non è disponibile."));
+    }
+    $("fSi").onclick = accendi;
+    $("fNo").onclick = () => {
+      si = false;
+      ricorda();
+      testo();
+      $("dFesta").close();
+    };
+    $("festaB").onclick = () => {
+      if (!si) return accendi();
+      si = false;
+      ricorda();
+      testo();
+      ferma3();
+      tieniAcceso(false);
+    };
+    $("lampo").onclick = ferma3;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) ferma3();
+      else if (ruolo === "tel" && si) tieniAcceso(true);
+    });
+    testo();
+    return { ferma: ferma3, vince: (tit, chi, liv) => {
+      if (si && !document.hidden) via(tit, chi, liv);
+    }, chiedi: () => {
+      if (si === null && !document.querySelector("dialog[open]")) apri2($("dFesta"));
+      else if (si) tieniAcceso(true);
+    } };
+  })();
   const Rete = (() => {
     const MEMO = CHIAVE + "-filo", qui = /^http/.test(location.protocol) && !/claude/.test(location.hostname);
     const BASE = qui ? location.href.split(/[?#]/)[0].replace(/(index\.html|tv\/?)$/, "") : "https://csemprionio-afk.github.io/tombola/";
@@ -1719,6 +1890,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
       S.opz = x.opz;
       S.rima = x.rima;
       S.seq = seq;
+      const vinceva = remoto.vinci;
       autoOn = !!m.auto;
       remoto = { occ: m.occ, vinci: m.vinci, salta: m.salta };
       applico = false;
@@ -1736,8 +1908,13 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
         const w = vinte.at(-1), P = Regole.premi(S.opz.tino).find((p) => p.id === w.premio);
         toast2(`${P.nome}! ${elenco(nomiDi(w))}`);
       }
+      if (m.vinci && !vinceva && !prima && vinte.length) {
+        const w = vinte.at(-1);
+        Festa.vince(m.vinci, elenco(nomiDi(w)), vinte.length);
+      } else if (!m.vinci && vinceva) Festa.ferma();
       if (prima) {
         prima = false;
+        setTimeout(Festa.chiedi, 900);
         if (!S.gioc.length && locali.length) {
           S.gioc = locali.map((g) => ({ ...g }));
           disegnaGiocatori2();

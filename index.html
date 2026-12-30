@@ -1669,6 +1669,91 @@ dialog::backdrop {
   border-radius: 1vw;
   animation: pulsa 1.4s ease-in-out infinite;
 }
+#dFesta p {
+  margin-top: 10px;
+}
+#tvSi button {
+  margin: 0 6px 8px 0;
+}
+#lampo {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  border-radius: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--giallo);
+  color: var(--ink);
+  text-align: center;
+  padding: 24px;
+}
+#lampo b {
+  font: 400 clamp(44px, 15vw, 110px)/1 var(--num);
+}
+#lampo span {
+  font: 400 clamp(24px, 8vw, 54px)/1.15 var(--num);
+  overflow-wrap: anywhere;
+}
+#lampo small {
+  font-weight: 600;
+  font-size: 16px;
+}
+#lampo.va {
+  animation: lampo .7s steps(1) infinite;
+}
+@keyframes lampo {
+  0% {
+    background: #fff;
+  }
+  50% {
+    background: var(--giallo);
+  }
+}
+.tv.piatto body > #tab {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  height: 100vh;
+  padding: 17vh 5vw 4vh;
+  overflow: hidden;
+}
+.tv.piatto #scena {
+  z-index: 1;
+  background: none;
+}
+.tv.piatto #due {
+  display: block;
+}
+.tv.piatto #due > div + div,
+.tv.piatto #tab h2 {
+  display: none;
+}
+.tv.piatto #griglia {
+  max-width: 76vh;
+  margin: auto;
+}
+.tv.piatto #chiamata {
+  bottom: auto;
+  top: 2vh;
+  left: auto;
+  right: 3vw;
+  text-align: right;
+}
+.tv.piatto #chiamata b {
+  font-size: 5vw;
+  color: var(--rosso);
+  text-shadow: none;
+}
+.tv.piatto #griglia i {
+  font-size: 1.6vw;
+}
 @supports not (aspect-ratio:1) {
   .gr i,
   #griglia i {
@@ -1714,7 +1799,9 @@ dialog::backdrop {
 <label>Prezzo di una cartella in euro (0 = senza premi)<input type="number" id="oPre" min="0" max="100" step="0.1" inputmode="decimal"></label><button type="button" id="oFull" hidden>Schermo intero, per la TV</button></div><div class="fine"><button id="oOk" class="oro">Fatto</button></div></dialog>
 <dialog id="dRit" aria-labelledby="rTit"><div class="dc"><h2 id="rTit">Centra il viso</h2><p>Trascina la foto e usa la barra per ingrandire.</p><canvas id="rCv" width="448" height="448"></canvas><input type="range" id="rZoom" min="1" max="5" step="0.01" value="1" aria-label="Ingrandisci"></div><div class="fine"><button id="rOk" class="oro">Usa questa foto</button><button id="rNo" class="nudo">Annulla</button></div></dialog>
 <dialog id="dNuova" aria-labelledby="nTit"><div class="dc"><h2 id="nTit">Si rigioca?</h2><p id="nTxt"></p></div><div class="fine"><button id="nRiv" class="oro">Rivincita, stesse cartelle</button><button id="nNuove" class="oro">Cambiamo cartelle</button><button id="nNo" class="nudo">Chiudi</button></div></dialog>
-<dialog id="dTv" aria-labelledby="tvTit"><div class="dc"><h2 id="tvTit">Gioca sulla TV</h2><div id="tvNo"><p>La TV mostra il tabellone e parla. Col telefono fai le foto e premi Estrai.</p><ol><li>Sul browser della TV apri <b id="tvInd"></b></li><li>Inquadra il codice della TV con la fotocamera del telefono, oppure scrivi qui le 6 lettere.</li></ol><form id="tvForm"><input id="tvC" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codice" aria-label="Codice della TV"><button class="oro">Collega</button></form><button id="tvQuesto" type="button">Questo schermo è la TV</button></div><div id="tvSi" hidden><p id="tvStato"></p><button id="tvVia" type="button">Scollega dalla TV</button></div></div><div class="fine"><button id="tvChiudi" class="nudo">Chiudi</button></div></dialog>
+<dialog id="dTv" aria-labelledby="tvTit"><div class="dc"><h2 id="tvTit">Gioca sulla TV</h2><div id="tvNo"><p>La TV mostra il tabellone e parla. Col telefono fai le foto e premi Estrai.</p><ol><li>Sul browser della TV apri <b id="tvInd"></b></li><li>Inquadra il codice della TV con la fotocamera del telefono, oppure scrivi qui le 6 lettere.</li></ol><form id="tvForm"><input id="tvC" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codice" aria-label="Codice della TV"><button class="oro">Collega</button></form><button id="tvQuesto" type="button">Questo schermo è la TV</button></div><div id="tvSi" hidden><p id="tvStato"></p><button id="festaB" type="button">Festa sul telefono</button> <button id="tvVia" type="button">Scollega dalla TV</button></div></div><div class="fine"><button id="tvChiudi" class="nudo">Chiudi</button></div></dialog>
+<dialog id="dFesta" aria-labelledby="fTit"><div class="dc"><h2 id="fTit">Festa sul telefono?</h2><p>Quando qualcuno vince, questo telefono vibra, suona e fa lampeggiare la torcia.</p><p>Ti chiederà il permesso della fotocamera: serve solo per accendere la torcia.</p></div><div class="fine"><button id="fSi" class="oro">Accendi la festa</button><button id="fNo" class="nudo">No, grazie</button></div></dialog>
+<button id="lampo" type="button" hidden><b id="lampoT"></b><span id="lampoC"></span><small>Tocca per fermare</small></button>
 <div id="tvStrato" hidden><div id="tvInv"><div class="qr" id="tvQr"></div><div><h2>Prendi il telefono</h2><p>Apri la fotocamera e inquadra il codice.<br>Dal telefono metti i giocatori e fotografi le cartelle.</p><p class="cod" id="tvCod"></p><p id="tvTel"></p></div></div><div id="tvAng" hidden><div class="qr" id="tvQr2"></div><div><b id="tvCod2"></b><span id="tvTel2"></span></div></div><p id="tvOk" hidden>Premi OK per accendere la voce</p></div>
 <dialog id="dSi" aria-labelledby="sTit"><div class="dc"><h2 id="sTit"></h2><p id="sTxt"></p></div><div class="fine"><button id="sOk" class="oro"></button><button id="sNo" class="nudo">No, torna indietro</button></div></dialog>
 <div id="toast" role="status" hidden></div>
