@@ -1,0 +1,1964 @@
+var _a;
+{
+  let sano2 = function(x) {
+    var _a2, _b;
+    const s = vuoto();
+    if (!x || typeof x !== "object") return s;
+    if (Array.isArray(x.estratti)) s.estratti = [...new Set(x.estratti)].filter((n) => Number.isInteger(n) && n > 0 && n < 91);
+    if (Array.isArray(x.gioc)) s.gioc = x.gioc.filter((g) => g && Array.isArray(g.cartelle)).map((g) => {
+      var _a3;
+      return { id: String(g.id), nome: String(g.nome), foto: FOTO_OK.test((_a3 = g.foto) != null ? _a3 : "") ? g.foto : "", cartelle: g.cartelle.filter((c) => Array.isArray(c.righe) && c.righe.length === 3 && !Regole.controlla(c.righe).err.length).map((c) => ({ id: String(c.id), righe: c.righe })) };
+    });
+    for (const g of s.gioc) g.nome = g.nome.replace(/\bSamia\b/gi, "Samya");
+    const uno = /* @__PURE__ */ new Map();
+    s.gioc = s.gioc.filter((g) => {
+      const k = g.nome.toLowerCase(), p = uno.get(k);
+      if (!p || !/samya/.test(k)) {
+        uno.set(k, g);
+        return true;
+      }
+      p.cartelle.push(...g.cartelle);
+      p.foto || (p.foto = g.foto);
+      return false;
+    });
+    for (const k in s.opz) if (typeof ((_a2 = x.opz) == null ? void 0 : _a2[k]) === typeof s.opz[k]) s.opz[k] = x.opz[k];
+    s.seq = Number.isInteger(x.seq) ? x.seq : 9999;
+    if (x.rima && x.rima.n === s.estratti.at(-1) && Array.isArray(x.rima.voce) && !x.rima.voce.some((k) => String(k).startsWith("r_"))) s.rima = { n: x.rima.n, g: String(x.rima.g), testo: String(x.rima.testo), voce: x.rima.voce };
+    if (s.opz.tono !== "donna") s.opz.tono = "uomo";
+    if (!["tanto", "poco", "numeri"].includes(s.opz.parla)) s.opz.parla = "tanto";
+    s.bozza = Array.isArray((_b = x.bozza) == null ? void 0 : _b.schede) ? x.bozza : null;
+    return s;
+  }, toast2 = function(t) {
+    var _a2;
+    ((_a2 = document.querySelector("dialog[open]")) != null ? _a2 : document.body).append($("toast"));
+    $("toast").textContent = t;
+    $("toast").hidden = false;
+    clearTimeout(toT);
+    toT = setTimeout(() => $("toast").hidden = true, 3800);
+  }, pesca2 = function(l) {
+    let q = l.filter((x2) => !usate.has(x2[1]));
+    if (!q.length) {
+      l.forEach((x2) => usate.delete(x2[1]));
+      q = l;
+    }
+    const x = scegli(q);
+    usate.add(x[1]);
+    try {
+      localStorage.setItem(DETTE, JSON.stringify([...usate]));
+    } catch {
+    }
+    return x;
+  }, creaRima2 = function(n) {
+    if (!tanto() || !S.opz.rime || !F.gen.length) return null;
+    const ce = S.gioc.filter((g2) => g2.cartelle.some((c) => c.righe.flat().includes(n)));
+    if (!ce.length) return null;
+    const min = Math.min(...ce.map((g2) => {
+      var _a2;
+      return (_a2 = detti[g2.id]) != null ? _a2 : 0;
+    })), g = scegli(ce.filter((g2) => {
+      var _a2;
+      return ((_a2 = detti[g2.id]) != null ? _a2 : 0) === min;
+    }));
+    detti[g.id] = min + 1;
+    const mia = rimaNome(g);
+    if (mia) return { n, g: g.id, testo: mia[0], voce: [mia[1]] };
+    const [t, k] = pesca2(lecite(F.gen, "g_"));
+    return { n, g: g.id, testo: `${g.nome}! ${t}`, voce: [k] };
+  }, voceVincita2 = function(p, ids) {
+    const chi = ids.map((id) => S.gioc.find((g) => g.id === id)), noti = chi.map((g) => nomeNoto(g.nome));
+    if (chi.length === 1 && noti[0]) return [`w_${p}_${noti[0]}`];
+    const l = noti.filter(Boolean);
+    if (chi.length === 1 || !l.length) return ["s_" + p];
+    return ["s_" + p, "v_insieme", ...l.flatMap((k, i) => i && i === l.length - 1 && l.length === chi.length ? ["v_e", "a_" + k] : ["a_" + k]), "v_dividono"];
+  }, sfotto2 = function() {
+    var _a2;
+    if (!S.opz.sfotti) return [];
+    const p = Regole.premi(S.opz.tino)[vinte.length];
+    if (!p) return [];
+    const us = new Set(S.estratti), piene = new Set(vinte.filter((w) => w.v[0].r === null).flatMap((w) => w.v.map((x) => x.c))), l = Regole.mescola(S.gioc.filter((g) => g.cartelle.length)).map((g) => [g, Regole.manca(g, p, us, piene)]).sort((x, y) => x[1] - y[1]);
+    if (l.length < 2) return [];
+    const b = (_a2 = l.find(([g]) => nomeNoto(g.nome))) == null ? void 0 : _a2[0];
+    if (!b) return [];
+    const dietro = l.filter(([g]) => g !== b).slice(-3), a = scegli(dietro)[0], f = sfida(a, b);
+    if (!f) return [];
+    return [() => primoPiano2(a.id, f.testo, 0, b), ...f.voce, viaPrimoPiano2];
+  }, fattoDopo2 = function(w, p) {
+    if (p.k > 5) return [];
+    const us = new Set(S.estratti), suoi = new Set(w.v.map((x) => x.g));
+    return S.gioc.filter((g) => !suoi.has(g.id) && livello(g, us) >= p.k);
+  }, tardi2 = function() {
+    const us = new Set(S.estratti), prima = new Set(S.estratti.slice(0, -1)), P = Regole.premi(S.opz.tino), ult = S.estratti.length - 1;
+    const l = S.gioc.map((g) => [g, livello(g, us), livello(g, prima)]).filter(([g, a, b]) => {
+      const i = P.findIndex((p) => p.k === a), w = vinte[i];
+      return a > b && a > 1 && i >= 0 && w && w.i < ult && !w.v.some((x) => x.g === g.id) && !vinte.some((q2) => q2.i === ult && q2.v.some((x) => x.g === g.id));
+    });
+    if (!l.length) return [];
+    const mx = Math.max(...l.map((x) => x[1])), q = l.filter((x) => x[1] === mx).map((x) => x[0]), pr = P.find((p) => p.k === mx).nome.toLowerCase(), noti = q.map((g) => nomeNoto(g.nome)).filter(Boolean).slice(0, 4), nomi = elenco(q.map((g) => g.nome));
+    return [() => primoPiano2(q[0].id, `Anche ${nomi}: ${pr}! In ritardo, ma con stile!`, 0, q[1]), ...noti.map((k, i) => i === noti.length - 1 ? "l_" + k : "a_" + k), viaPrimoPiano2];
+  }, primoPiano2 = function(id, testo, n = 0, altro = null) {
+    const g = S.gioc.find((g2) => g2.id === id);
+    if (!g) return;
+    scena == null ? void 0 : scena.primo(id);
+    $("fumetto").innerHTML = (n ? `<b>${n}</b>` : "") + (altro ? `<div class="sfida">${ava(g)}<b>${altro && n === 0 && testo.startsWith("Anche ") ? "e" : "contro"}</b>${ava(altro)}</div>` : scena ? "" : ava(g)) + `<p>${testo.split(" ").map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(" ")}</p>`;
+    $("fumetto").hidden = false;
+  }, viaPrimoPiano2 = function() {
+    $("fumetto").hidden = true;
+    scena == null ? void 0 : scena.torna();
+  }, disegnaGiocatori2 = function() {
+    const aperti = new Set([...document.querySelectorAll("#gioc details[open]:not([data-v])")].map((d) => d.dataset.g));
+    $("vuoto").hidden = S.gioc.length > 0;
+    const chiN = Object.values(F.nomi).map((x) => x.n);
+    $("bTutti").hidden = !chiN.length;
+    $("bTutti").textContent = `Aggiungi ${chiN.slice(0, -1).join(", ")} e ${chiN.at(-1)}`;
+    $("gioc").innerHTML = inGioco().map((g) => `<article data-g="${esc(g.id)}" style="--foglio:${foglioDi(g.id)}"><div class="testaG"><label class="avaB">${ava(g)}<input type="file" accept="image/*" data-a="viso" aria-label="Foto di ${esc(g.nome)}"></label><div><h3>${esc(g.nome)}</h3><span class="stato"></span></div></div>
+<div class="cartelle">${g.cartelle.map((c, i) => `<div class="cartella" data-c="${esc(c.id)}"><div class="gr">${celle(c)}</div><div class="piede"><span>Cartella ${i + 1}</span><button data-a="mod" aria-label="Correggi cartella ${i + 1} di ${esc(g.nome)}">Correggi</button></div></div>`).join("") || "<p>Ancora senza cartelle: aggiungile qui sotto.</p>"}</div>
+${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.cartelle.length ? " open" : ""}${g.cartelle.length ? "" : " data-v"}><summary>Aggiungi o togli</summary><div class="azioni"><label class="foto">Foto delle cartelle<input type="file" accept="image/*" multiple data-a="foto" aria-label="Foto delle cartelle di ${esc(g.nome)}"></label><button data-a="mano">Scrivi i numeri</button><button data-a="caso">Cartella a caso</button><button data-a="via">Togli ${esc(g.nome)}</button></div>${F.idx && !nomeNoto(g.nome) ? "<p>Questo nome non è ancora registrato: la voce dice la rima senza nome.</p>" : ""}</details>`}</article>`).join("");
+    scena == null ? void 0 : scena.giocatori(inGioco().map((g) => ({ id: g.id, foto: g.foto || "", lettera: iniziali(g.nome), colore: foglioDi(g.id) })));
+    if (ruolo !== "tel") Audio3.prepara(S.gioc.map((g) => nomeNoto(g.nome)).filter(Boolean));
+    aggiorna2();
+  }, aggiorna2 = function(ultimoNuovo = false) {
+    var _a2, _b;
+    const usciti = new Set(S.estratti), ult = S.estratti.at(-1), P = Regole.premi(S.opz.tino);
+    vinte = Regole.vincite(S.estratti, inGioco(), S.opz.tino);
+    const piene = new Set(vinte.filter((w) => w.v[0].r === null).flatMap((w) => w.v.map((x) => x.c)));
+    const prossimo = P[vinte.length];
+    document.querySelectorAll("#gioc i[data-n]").forEach((e) => {
+      const n = +e.dataset.n;
+      e.classList.toggle("si", usciti.has(n));
+      e.classList.toggle("ora", ultimoNuovo && n === ult);
+    });
+    for (const g of inGioco()) {
+      const el = document.querySelector(`#gioc article[data-g="${CSS.escape(g.id)}"] .stato`);
+      if (!el) continue;
+      const suoi = vinte.filter((w) => w.v.some((x) => x.g === g.id)).map((w) => P.find((p) => p.id === w.premio).nome);
+      let t = suoi.length ? "Vinto: " + suoi.join(", ") : "";
+      if (prossimo && g.cartelle.length && !finita()) {
+        const m = Regole.manca(g, prossimo, usciti, piene);
+        if (m < Infinity) t += (t ? ". " : "") + (m === 1 ? `Manca 1 numero ${prossimo.art}!` : `Mancano ${m} ${prossimo.art}`);
+      }
+      el.textContent = t;
+    }
+    const gara = prossimo && !finita() ? inGioco().filter((g) => g.cartelle.length).map((g) => [g, Regole.manca(g, prossimo, usciti, piene)]).filter((x) => x[1] < 99).sort((a, b) => a[1] - b[1]) : [];
+    $("gara").hidden = !gara.length;
+    if (gara.length) {
+      $("garaT").textContent = `Chi è più vicino ${prossimo.art}`;
+      const suoi = ultimoNuovo ? new Set(S.gioc.filter((g) => g.cartelle.some((c) => c.righe.flat().includes(ult))).map((g) => g.id)) : null;
+      $("garaL").innerHTML = gara.map(([g, m]) => `<li class="${m === 1 ? "quasi" : ""}${(suoi == null ? void 0 : suoi.has(g.id)) ? " salta" : ""}">${ava(g)}<b>${esc(g.nome)}</b><span>${m === 1 ? "manca 1" : "mancano " + m}</span></li>`).join("");
+    }
+    const M = montepremi();
+    $("listaPremi").innerHTML = P.map((p, i) => {
+      const w = vinte[i];
+      return `<div class="${i === vinte.length && !finita() ? "corso" : ""}"><b>${p.nome}</b><span>${w ? esc(elenco(nomiDi(w))) + ` con ${con(w.numero)}` : i === vinte.length ? "In gioco adesso" : "Da vincere"}</span>${M ? `<span>${euro(M.quote[i])}${w && nomiDi(w).length > 1 ? ", " + euro(Math.floor(M.quote[i] / nomiDi(w).length)) + " a testa" : ""}</span>` : ""}${w && fattoDopo2(w, p).length ? `<small>Dopo: ${esc(elenco(fattoDopo2(w, p).map((g) => g.nome)))}</small>` : ""}</div>`;
+    }).join("");
+    document.querySelectorAll("#griglia i").forEach((e, i) => {
+      e.className = usciti.has(i + 1) ? i + 1 === ult ? "si ult" : "si" : "";
+    });
+    $("quanti").textContent = S.estratti.length ? `Usciti ${S.estratti.length} su 90` : "Numeri usciti";
+    $("ordine").innerHTML = S.estratti.length ? "Dal più recente: " + [...S.estratti].reverse().map((n, i) => i ? n : `<b>${n}</b>`).join(", ") : "Nessuno, per ora. Premi Estrai per cominciare.";
+    $("cNum").textContent = ult != null ? ult : "";
+    const r = ((_a2 = S.rima) == null ? void 0 : _a2.n) === ult && S.rima, chi = r && S.gioc.find((g) => g.id === r.g);
+    if (chi) $("cTxt").innerHTML = ava(chi) + `<span>${esc(r.testo)}</span>`;
+    else $("cTxt").textContent = ult ? ((_b = F.sopra) == null ? void 0 : _b[ult - 1]) ? F.sopra[ult - 1] : `Numero ${S.estratti.length} di 90` : "Tutto pronto: si comincia?";
+    $("cTxt").classList.toggle("rima", !!chi);
+    chip();
+    bottoni2();
+    if (ruolo === "tv") {
+      if (ultimoNuovo) {
+        const l = S.gioc.filter((g) => g.cartelle.some((c) => c.righe.flat().includes(ult)));
+        Rete.vetrina(l.length ? scegli(l).id : void 0);
+      } else Rete.vetrina();
+    }
+  }, bottoni2 = function() {
+    const f = finita();
+    $("estrai").textContent = f ? "Nuova partita" : "Estrai";
+    if (presenta) $("estrai").textContent = "Salta";
+    $("estrai").disabled = occupato && !presenta;
+    $("auto").textContent = autoOn ? "Pausa" : "Auto";
+    $("auto").setAttribute("aria-pressed", autoOn);
+    $("auto").disabled = f;
+    $("ripeti").disabled = !S.estratti.length || occupato;
+    $("annulla").disabled = !S.estratti.length || occupato || autoOn;
+    $("nuovaP").disabled = !S.estratti.length || occupato;
+    $("bVoce").textContent = S.opz.voce ? "Voce sì" : "Voce no";
+    $("bVoce").setAttribute("aria-pressed", S.opz.voce);
+    if (ruolo) Rete.bottoni();
+  }, cambiato2 = function() {
+    const prima = JSON.stringify(vinte.map((w) => [w.premio, w.v]));
+    salva();
+    disegnaGiocatori2();
+    if (S.estratti.length && prima !== JSON.stringify(vinte.map((w) => [w.premio, w.v]))) toast2("Vincite ricalcolate con le cartelle di adesso.");
+  }, commento2 = function(n) {
+    var _a2, _b;
+    if (!tanto()) return [];
+    daRidere++;
+    const t = tardi2(), q = quasi2();
+    if (t.length || q.length) {
+      zitto = 0;
+      return q.length ? q : Regole.caso(2) ? t : [t[0], () => attendi(1700), viaPrimoPiano2];
+    }
+    if (n === 67) {
+      zitto = 0;
+      return [];
+    }
+    if (Regole.caso(100) >= [30, 60, 100][Math.min(zitto, 2)]) {
+      zitto++;
+      return [];
+    }
+    zitto = 0;
+    const ce = S.gioc.some((g) => g.cartelle.some((c) => c.righe.flat().includes(n))), l = [];
+    if ((_a2 = F.sopra) == null ? void 0 : _a2[n - 1]) l.push(["sopra", 5]);
+    if (ce && S.opz.rime) l.push(["nome", 4]);
+    if (!ce && S.opz.rime && S.gioc.length && F.vuoti.length) l.push(["vuoto", 3]);
+    if (S.opz.sfotti && S.estratti.length > 6) l.push(["sfotto", 2]);
+    if (S.opz.ride && ((_b = F.ride) == null ? void 0 : _b.length) && daRidere > 9) l.push(["ride", 3]);
+    for (const [tipo] of mischiaPesi(l.filter((x) => x[0] !== ultimoTipo))) {
+      let r = [];
+      if (tipo === "nome") {
+        S.rima = creaRima2(n);
+        if (S.rima) {
+          salva();
+          aggiorna2(true);
+          r = [() => primoPiano2(S.rima.g, S.rima.testo, S.rima.n), ...S.rima.voce, viaPrimoPiano2];
+        }
+      } else if (tipo === "sopra") r = [nuvola(F.sopra[n - 1], "", `<b>${n}</b>`), "q_" + n, viaPrimoPiano2];
+      else if (tipo === "vuoto") {
+        const [x, k] = pesca2(lecite(F.vuoti, "z_"));
+        r = [nuvola(x, "barza"), k, viaPrimoPiano2];
+      } else if (tipo === "sfotto") r = sfotto2();
+      else {
+        const [x, k] = pesca2(F.ride.map((t2, j) => [t2, "j_" + j]));
+        daRidere = 0;
+        r = [nuvola(x, "barza", '<b class="ah">Ah ah!</b>'), k, () => attendi(250), viaPrimoPiano2];
+      }
+      if (r.length) {
+        ultimoTipo = tipo;
+        return r;
+      }
+    }
+    return [];
+  }, quasi2 = function() {
+    var _a2;
+    const p = Regole.premi(S.opz.tino)[vinte.length];
+    if (!p || p.k < 5) return [];
+    const us = new Set(S.estratti), piene = new Set(vinte.filter((w) => w.v[0].r === null).flatMap((w) => w.v.map((x) => x.c)));
+    for (const g of S.gioc) {
+      const k = nomeNoto(g.nome), id = p.id + g.id;
+      if (k && !avvisi.has(id) && Regole.manca(g, p, us, piene) === 1) {
+        avvisi.add(id);
+        const [t, c] = pesca2(((_a2 = F.manca) != null ? _a2 : []).map((t2, j) => [t2, `m_${k}_${j}`]));
+        return [() => primoPiano2(g.id, t.replace("{N}", g.nome)), c, viaPrimoPiano2];
+      }
+    }
+    return [];
+  }, ferma2 = function() {
+    if (ruolo === "tel") return;
+    autoOn = false;
+    clearTimeout(autoT);
+    tieniAcceso(false);
+    bottoni2();
+  }, apri2 = function(d) {
+    if (!d.open) d.showModal();
+    d.scrollTop = 0;
+  }, chiedi2 = function(tit, txt, ok) {
+    $("sTit").textContent = tit;
+    $("sTxt").textContent = txt;
+    $("sOk").textContent = ok;
+    let si = false;
+    apri2($("dSi"));
+    $("sOk").onclick = () => {
+      si = true;
+      $("dSi").close();
+    };
+    $("sNo").onclick = () => $("dSi").close();
+    return new Promise((r) => $("dSi").addEventListener("close", () => r(si), { once: true }));
+  }, chiediNuova2 = function() {
+    if (occupato) return;
+    ferma2();
+    const n = S.estratti.length;
+    $("nTxt").textContent = finita() || !n ? "Giocate con le stesse cartelle o le cambiate?" : `La partita è a metà: i ${n} numeri usciti si azzerano.`;
+    $("nNo").textContent = finita() ? "Chiudi" : "No, continua questa";
+    apri2($("dNuova"));
+  }, ricomincia2 = function(nuove) {
+    if (ruolo === "tel") return Rete.cmd(nuove ? "nuove" : "rivincita");
+    ferma2();
+    Audio3.zitto();
+    S.estratti = [];
+    S.rima = null;
+    detti = {};
+    avvisi.clear();
+    daRidere = zitto = 0;
+    ultimoTipo = "";
+    viaPrimoPiano2();
+    if (nuove) for (const g of S.gioc) g.cartelle = [];
+    salva();
+    disegnaGiocatori2();
+    scena == null ? void 0 : scena.sistema([]);
+    if (nuove) {
+      toast2("Giocatori pronti: fotografa le cartelle nuove di ognuno.");
+      $("partecipanti").scrollIntoView({ behavior: calmo ? "auto" : "smooth" });
+    } else {
+      if (tanto()) Audio3.parla("v_rivincita");
+      toast2("Si rigioca: stessi giocatori, stesse cartelle.");
+      scrollTo({ top: 0, behavior: calmo ? "auto" : "smooth" });
+    }
+  }, prossimoNome2 = function() {
+    for (let i = 1; ; i++) if (!trova("Giocatore " + i)) return "Giocatore " + i;
+  }, mettiCartella2 = function(nome, righe) {
+    nome = nome.trim().replace(/\s+/g, " ") || prossimoNome2();
+    let g = trova(nome);
+    if (!g) {
+      g = { id: nuovoId(), nome, foto: "", cartelle: [] };
+      S.gioc.push(g);
+    }
+    if (righe) g.cartelle.push({ id: nuovoId(), righe: righe.map((r) => [...r].sort((a, b) => a - b)) });
+    return g;
+  }, mostraViso2 = function(f) {
+    viso = f;
+    $("visoP").innerHTML = f ? `<img src="${f}" alt="">` : "Foto";
+  }, dai2 = function(g) {
+    if (viso && g) g.foto = viso;
+    mostraViso2("");
+    $("nome").value = "";
+  }, aCaso2 = function(nome, nuovo) {
+    const g = mettiCartella2(nome, Regole.cartellaACaso());
+    if (nuovo) dai2(g);
+    cambiato2();
+    toast2(`Cartella a caso per ${g.nome}.`);
+  }, apriEditor2 = function(schede, { foto = [], sub = "", modifica = null, modulo = false, nome = "" } = {}) {
+    var _a2;
+    S.bozza = { schede, modifica, sub, modulo, nome: nome || ((_a2 = schede[0]) == null ? void 0 : _a2.nome) || "" };
+    $("edDi").hidden = !!modifica;
+    $("edNome").value = S.bozza.nome;
+    urlFoto.forEach((u) => URL.revokeObjectURL(u));
+    urlFoto = foto.map((f) => URL.createObjectURL(f));
+    $("foto").innerHTML = urlFoto.map((u, i) => `<img src="${u}" alt="Foto ${i + 1} delle cartelle">`).join("");
+    $("foto").hidden = !foto.length;
+    $("edTit").textContent = modifica ? "Correggi la cartella" : "Controlla i numeri";
+    $("edSub").textContent = sub;
+    $("edPiu").hidden = !!modifica;
+    $("edOk").textContent = modifica ? "Salva" : "Metti in gioco";
+    disegnaEditor2();
+    disegnaChi2();
+    apri2($("dEd"));
+  }, disegnaEditor2 = function() {
+    const B = S.bozza;
+    $("edLista").innerHTML = B.schede.map((c, i) => `<div class="ed" data-i="${i}">${B.modifica ? "" : `<h3>Cartella ${i + 1}${B.schede.length > 1 ? " di " + B.schede.length : ""}</h3>`}${ritagli.has(c) ? `<img class="rit" src="${ritagli.get(c)}" alt="Cartella ${i + 1} ritagliata dalla foto">` : ""}
+${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y * 5 + x}" inputmode="numeric" maxlength="2" aria-label="Riga ${y + 1}, numero ${x + 1}" value="${n != null ? n : ""}">`).join("")}</div>`).join("")}<p></p><button data-togli class="nudo">Togli questa cartella</button></div>`).join("");
+    B.schede.forEach((_, i) => valuta2(i));
+  }, valuta2 = function(i, severo = false) {
+    var _a2, _b;
+    const c = S.bozza.schede[i], el = $("edLista").children[i], R = Regole.controlla(c.righe), usato = c.righe.flat().some((n) => n !== null);
+    el.querySelectorAll("[data-k]").forEach((e) => {
+      var _a3;
+      const k = +e.dataset.k, n = c.righe[Math.floor(k / 5)][k % 5];
+      e.classList.toggle("err", R.celle.has(k) && (n !== null || severo || c.letta));
+      e.classList.toggle("dub", !!((_a3 = c.dubbi) == null ? void 0 : _a3.includes(n)) && !R.celle.has(k));
+    });
+    const t = [...usato || severo ? R.err : [], ...R.avv, ...(_a2 = c.note) != null ? _a2 : []];
+    if (!t.length && ((_b = c.dubbi) == null ? void 0 : _b.length)) t.push("Controlla quelli in giallo: nella foto si leggono male.");
+    el.querySelector("p").textContent = t.length ? t.join(" ") : R.err.length ? "Scrivi i 5 numeri di ogni riga." : "Cartella completa.";
+    return !R.err.length;
+  }, disegnaChi2 = function() {
+    const B = S.bozza, no = !B || B.modifica;
+    $("edChi").hidden = no;
+    if (no) return;
+    const v = $("edNome").value.trim().toLowerCase(), l = [...S.gioc.map((g) => g.nome), ...Object.values(F.nomi).map((x) => x.n).filter((n) => !S.gioc.some((g) => nomeNoto(g.nome) === nomeNoto(n)))];
+    $("edChi").innerHTML = l.map((n) => `<button type="button" aria-pressed="${n.toLowerCase() === v}">${esc(n)}</button>`).join("");
+  }, raddrizza2 = function(s, q, L = 720) {
+    const lato = (a2, b2) => Math.hypot(q[a2][0] - q[b2][0], q[a2][1] - q[b2][1]), H = Math.round(Math.min(L * 0.75, L * (lato(0, 3) + lato(1, 2)) / (lato(0, 1) + lato(3, 2)))), o = document.createElement("canvas");
+    o.width = L;
+    o.height = H;
+    const x = o.getContext("2d"), D = x.createImageData(L, H), [p0, p1, p2, p3] = q;
+    const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], sx = p0[0] - p1[0] + p2[0] - p3[0], dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1], sy = p0[1] - p1[1] + p2[1] - p3[1], z = dx1 * dy2 - dx2 * dy1 || 1e-9, g = (sx * dy2 - dx2 * sy) / z, k = (dx1 * sy - sx * dy1) / z, a = p1[0] - p0[0] + g * p1[0], b = p3[0] - p0[0] + k * p3[0], d = p1[1] - p0[1] + g * p1[1], e = p3[1] - p0[1] + k * p3[1];
+    for (let y = 0; y < H; y++) for (let i = 0; i < L; i++) {
+      const u = (i + 0.5) / L, v = (y + 0.5) / H, w = g * u + k * v + 1, X = Math.max(0, Math.min(s.width - 1, Math.round((a * u + b * v + p0[0]) / w))), Y = Math.max(0, Math.min(s.height - 1, Math.round((d * u + e * v + p0[1]) / w))), j = (Y * s.width + X) * 4, t = (y * L + i) * 4;
+      D.data[t] = s.data[j];
+      D.data[t + 1] = s.data[j + 1];
+      D.data[t + 2] = s.data[j + 2];
+      D.data[t + 3] = 255;
+    }
+    x.putImageData(D, 0, 0);
+    return o.toDataURL("image/jpeg", 0.85);
+  }, avvia2 = function() {
+    var _a2, _b, _c, _d;
+    let x;
+    try {
+      x = JSON.parse(localStorage.getItem(CHIAVE));
+    } catch {
+    }
+    S = sano2(x);
+    $("griglia").innerHTML = Array.from({ length: 90 }, (_, i) => `<i>${i + 1}</i>`).join("");
+    const b = S.bozza;
+    S.bozza = null;
+    disegnaGiocatori2();
+    if (((_a2 = b == null ? void 0 : b.schede) == null ? void 0 : _a2.length) && b.schede.every((s) => Array.isArray(s.righe))) apriEditor2(b.schede, { sub: (_b = b.sub) != null ? _b : "", modifica: (_c = b.modifica) != null ? _c : null, nome: (_d = b.nome) != null ? _d : "" });
+    scena == null ? void 0 : scena.sistema(S.estratti);
+    Rete.avvia();
+  };
+  var sano = sano2, toast = toast2, pesca = pesca2, creaRima = creaRima2, voceVincita = voceVincita2, sfotto = sfotto2, fattoDopo = fattoDopo2, tardi = tardi2, primoPiano = primoPiano2, viaPrimoPiano = viaPrimoPiano2, disegnaGiocatori = disegnaGiocatori2, aggiorna = aggiorna2, bottoni = bottoni2, cambiato = cambiato2, commento = commento2, quasi = quasi2, ferma = ferma2, apri = apri2, chiedi = chiedi2, chiediNuova = chiediNuova2, ricomincia = ricomincia2, prossimoNome = prossimoNome2, mettiCartella = mettiCartella2, mostraViso = mostraViso2, dai = dai2, aCaso = aCaso2, apriEditor = apriEditor2, disegnaEditor = disegnaEditor2, valuta = valuta2, disegnaChi = disegnaChi2, raddrizza = raddrizza2, avvia = avvia2;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const euro = (c) => (c / 100).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+  const attendi = (ms) => new Promise((r) => setTimeout(r, ms));
+  const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const FOGLI = ["#ffc9d2", "#bfe0ff", "#fff0a8", "#cdeec2", "#e2d0ff", "#ffd9b0", "#c4f0ec", "#f1f1f1"];
+  const FOTO_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+  const CHIAVE = "tombola-3d-v1";
+  const vuoto = () => ({ gioc: [], estratti: [], opz: { sec: 7, voce: true, tono: "uomo", parla: "tanto", rime: true, sfotti: true, ride: true, pres: true, musica: true, suoni: true, tino: false, prezzo: 0 }, seq: 1, bozza: null, rima: null });
+  const tanto = () => S.opz.parla === "tanto";
+  let S = vuoto(), vinte = [], occupato = false, autoOn = false, autoT = 0, scena = null;
+  let ruolo = "";
+  const salva = () => {
+    if (ruolo === "tel") {
+      Rete.spingi();
+      return;
+    }
+    try {
+      localStorage.setItem(ruolo === "tv" ? CHIAVE + "-tv" : CHIAVE, JSON.stringify(S));
+    } catch {
+    }
+    if (ruolo === "tv") Rete.avvisa();
+  };
+  const nuovoId = () => "x" + S.seq++ + Math.floor(Math.random() * 1e8).toString(36);
+  const inGioco = () => S.gioc;
+  const finita = () => vinte.length === Regole.premi(S.opz.tino).length || S.estratti.length === 90;
+  let F = { smorfia: [], nomi: {}, gen: [], vuoti: [] };
+  let tavoloVisto = true;
+  const chip = () => {
+    $("chip").textContent = $("cNum").textContent;
+    $("chip").hidden = tavoloVisto || !$("cNum").textContent;
+  };
+  try {
+    const vista = new IntersectionObserver((e) => {
+      tavoloVisto = e.at(-1).isIntersecting;
+      chip();
+    }, { threshold: 0.45 });
+    vista.observe($("scena"));
+  } catch {
+  }
+  let toT = 0;
+  document.querySelectorAll("dialog").forEach((d) => d.addEventListener("close", () => document.body.append($("toast"))));
+  const Audio3 = (() => {
+    let ctx = null, turno = 0, ora = null;
+    const pacchi = /* @__PURE__ */ new Map(), cache = /* @__PURE__ */ new Map();
+    const pronto = fetch("frasi.json", { cache: "no-cache" }).then((r) => r.json()).then((j) => {
+      var _a2, _b;
+      F = { ...F, ...j };
+      for (const o of $("oTono").options) if (!Object.keys((_b = (_a2 = F.idx) == null ? void 0 : _a2[o.value]) != null ? _b : {}).length) o.disabled = true;
+    });
+    pronto.then(() => avvisa == null ? void 0 : avvisa()).catch(() => {
+    });
+    let avvisa = null;
+    function sblocca() {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return;
+      try {
+        ctx != null ? ctx : ctx = new A();
+        if (ctx.state !== "running") ctx.resume().catch(() => {
+        });
+      } catch {
+      }
+    }
+    const pacco = (f) => {
+      if (!pacchi.has(f)) {
+        const p = fetch(f).then((r) => {
+          if (!r.ok) throw 0;
+          return r.arrayBuffer();
+        });
+        p.catch(() => pacchi.delete(f));
+        pacchi.set(f, p);
+      }
+      return pacchi.get(f);
+    };
+    const dove = (k) => {
+      var _a2, _b, _c, _d;
+      return (_d = ((_b = (_a2 = F.idx) == null ? void 0 : _a2[S.opz.tono]) == null ? void 0 : _b.n1) ? F.idx[S.opz.tono] : (_c = F.idx) == null ? void 0 : _c.uomo) == null ? void 0 : _d[k];
+    };
+    const clip = async (k) => {
+      const id = S.opz.tono + k;
+      if (cache.has(id)) return cache.get(id);
+      const [f, o, l] = dove(k), byte = await pacco(F.file[f]), b = await new Promise((si, no) => {
+        var _a2;
+        const p = ctx.decodeAudioData(byte.slice(o, o + l), si, no);
+        (_a2 = p == null ? void 0 : p.catch) == null ? void 0 : _a2.call(p, no);
+      });
+      if (cache.size > 160) cache.clear();
+      cache.set(id, b);
+      return b;
+    };
+    const prepara2 = (nomi) => pronto.then(() => {
+      for (const k of ["n1", ...nomi.map((n) => "a_" + n)]) {
+        const d = dove(k);
+        if (d) pacco(F.file[d[0]]).catch(() => {
+        });
+      }
+    }).catch(() => {
+    });
+    const zitto2 = () => {
+      turno++;
+      try {
+        ora == null ? void 0 : ora.stop();
+      } catch {
+      }
+      ora = null;
+      abbassa(false);
+    };
+    async function parla(...pezzi) {
+      if (ruolo === "tel" && !$("dOpz").open) return;
+      zitto2();
+      const t = turno;
+      if (!S.opz.voce) return;
+      await Promise.race([pronto.catch(() => {
+      }), attendi(2500)]);
+      if (ctx && ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {
+      }), attendi(700)]);
+      for (const k of pezzi) {
+        if (t !== turno) return;
+        if (typeof k === "function") {
+          k();
+          continue;
+        }
+        if (!ctx || ctx.state !== "running" || !dove(k)) {
+          if (!/^[nasv]/.test(k)) await attendi(k === "v_six" || k[0] === "j" ? 3e3 : 1800);
+          continue;
+        }
+        let b;
+        try {
+          b = await Promise.race([clip(k), attendi(4e3).then(() => {
+            throw 0;
+          })]);
+        } catch {
+          if (!/^[nasv]/.test(k)) await attendi(1800);
+          continue;
+        }
+        if (t !== turno) return;
+        await new Promise((r) => {
+          const s = ctx.createBufferSource();
+          s.buffer = b;
+          s.connect(ctx.destination);
+          s.onended = r;
+          ora = s;
+          abbassa(true);
+          s.start();
+          setTimeout(r, b.duration * 1e3 + 400);
+        });
+        if (t === turno) abbassa(false);
+      }
+    }
+    function nota(f, t, d, vol = 0.16) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.value = f;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(1e-3, t + d);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + d);
+    }
+    const puo = () => S.opz.suoni && ctx && ctx.state === "running";
+    function scuoti() {
+      if (ruolo === "tel") return;
+      if (!puo()) return;
+      const T = ctx.currentTime;
+      const n = ctx.createBuffer(1, ctx.sampleRate * 0.03, ctx.sampleRate), d = n.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+      for (let i = 0; i < 22; i++) {
+        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        s.buffer = n;
+        f.type = "bandpass";
+        f.frequency.value = 900 + Math.random() * 1800;
+        f.Q.value = 5;
+        g.gain.value = 0.25 + Math.random() * 0.4;
+        s.connect(f).connect(g).connect(ctx.destination);
+        s.start(T + i * 0.034 + Math.random() * 0.02);
+      }
+    }
+    function festa(liv) {
+      if (ruolo === "tel") return;
+      if (!puo()) return;
+      const T = ctx.currentTime, s = [523, 659, 784, 1047, 784, 1047, 1319, 1568];
+      for (let i = 0; i < 3 + Math.min(liv, 5); i++) nota(s[i], T + i * 0.12, 0.5);
+    }
+    let disco = null, brano = null, vuoleMusica = 0;
+    async function musica(da = 0) {
+      if (ruolo === "tel") return;
+      const t = ++vuoleMusica;
+      fermaMusica(0.1, false);
+      if (!S.opz.musica || !ctx) return;
+      if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {
+      }), attendi(700)]);
+      if (t !== vuoleMusica || ctx.state !== "running") return;
+      try {
+        brano != null ? brano : brano = await new Promise(async (si, no) => {
+          var _a2;
+          try {
+            const p = ctx.decodeAudioData(await (await fetch("dance.mp3")).arrayBuffer(), si, no);
+            (_a2 = p == null ? void 0 : p.catch) == null ? void 0 : _a2.call(p, no);
+          } catch (e) {
+            no(e);
+          }
+        });
+        if (t !== vuoleMusica) return;
+        const s = ctx.createBufferSource(), v = ctx.createGain();
+        s.buffer = brano;
+        s.loop = true;
+        s.loopStart = 0;
+        s.loopEnd = Math.min(30, brano.duration);
+        v.gain.value = 1e-4;
+        s.connect(v).connect(ctx.destination);
+        s.start(0, da);
+        v.gain.setTargetAtTime(parlando ? 0.16 : 0.6, ctx.currentTime, 0.08);
+        disco = { s, v };
+      } catch {
+        brano = null;
+      }
+    }
+    function fermaMusica(coda = 0.5, annulla = true) {
+      if (annulla) vuoleMusica++;
+      if (!disco) return;
+      const { s, v } = disco;
+      disco = null;
+      try {
+        v.gain.cancelScheduledValues(ctx.currentTime);
+        v.gain.setTargetAtTime(1e-4, ctx.currentTime, coda / 3);
+        s.stop(ctx.currentTime + coda + 0.1);
+      } catch {
+      }
+    }
+    let parlando = false;
+    const abbassa = (si) => {
+      parlando = si;
+      if (disco) disco.v.gain.setTargetAtTime(si ? 0.16 : 0.6, ctx.currentTime, 0.12);
+    };
+    return { sblocca, parla, prepara: prepara2, acceso: () => (ctx == null ? void 0 : ctx.state) === "running", zitto: zitto2, scuoti, festa, musica, fermaMusica, dormi: () => {
+      var _a2;
+      try {
+        (_a2 = ctx == null ? void 0 : ctx.suspend) == null ? void 0 : _a2.call(ctx).catch(() => {
+        });
+      } catch {
+      }
+    }, alPronto: (f) => {
+      avvisa = f;
+      if (F.idx) f();
+    } };
+  })();
+  const chiaveNome = (s) => s.normalize("NFD").toLowerCase().replace(/[^a-z]/g, "");
+  const nomeNoto = (nome) => {
+    for (const p of nome.split(/[\s'.,-]+/).map(chiaveNome)) for (const k in F.nomi) if (p && (p === k || F.nomi[k].v.includes(p))) return k;
+    return null;
+  };
+  const scegli = (a) => a[Regole.caso(a.length)];
+  const minus = (s) => s[0].toLowerCase() + s.slice(1);
+  let detti = {}, avvisi = /* @__PURE__ */ new Set();
+  const DETTE = "tombola-dette-2";
+  let usate = /* @__PURE__ */ new Set();
+  try {
+    usate = new Set((_a = JSON.parse(localStorage.getItem(DETTE))) != null ? _a : []);
+  } catch {
+  }
+  const lecite = (l, pre) => l.map((t, j) => [t, `${pre}${j}`]);
+  const rimaNome = (g) => {
+    const k = nomeNoto(g.nome);
+    if (!k) return null;
+    const [t, c] = pesca2(lecite(F.nomi[k].r, `b_${k}_`));
+    return [t.replace("{N}", g.nome), c];
+  };
+  const sfida = (a, b) => {
+    var _a2;
+    const kb = nomeNoto(b.nome);
+    if (!kb || !((_a2 = F.sfotti) == null ? void 0 : _a2.length)) return null;
+    const ka = nomeNoto(a.nome), [t, c] = pesca2(F.sfotti.map((t2, j) => [t2, `d_${kb}_${j}`]));
+    return { testo: `${a.nome}! ${t.replace("{N}", b.nome)}`, voce: [...ka ? ["a_" + ka] : [], c] };
+  };
+  const livello = (g, us) => Math.max(0, ...g.cartelle.flatMap((c) => c.righe.map((r) => r.filter((n) => us.has(n)).length)));
+  const elenco = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " e " + a.at(-1);
+  const iniziali = (n) => {
+    const t = n.replace(/^Prova /, "");
+    return t ? t[0].toUpperCase() + t.slice(1, 2).toLowerCase() : "?";
+  };
+  const ava = (g, c = "") => `<span class="ava ${c}" style="--foglio:${foglioDi(g.id)}">${g.foto ? `<img src="${g.foto}" alt="">` : esc(iniziali(g.nome))}</span>`;
+  const foglioDi = (id) => FOGLI[Math.max(0, S.gioc.findIndex((g) => g.id === id)) % FOGLI.length];
+  const celle = (c, rv) => c.righe.map((r, i) => Regole.disponi(r).map((n) => n === null ? '<i class="v"></i>' : `<i data-n="${n}"${rv === i || rv === "tutte" ? ' class="vinta"' : ""}>${n}</i>`).join("")).join("");
+  const con = (n) => n === 1 || n === 8 || n === 11 || n > 79 && n < 90 ? "l'" + n : "il " + n;
+  const maiu = (s) => s[0].toUpperCase() + s.slice(1);
+  const nomiDi = (w) => [...new Set(w.v.map((x) => x.g))].map((id) => {
+    var _a2, _b;
+    return (_b = (_a2 = inGioco().find((g) => g.id === id)) == null ? void 0 : _a2.nome) != null ? _b : "";
+  });
+  const montepremi = () => S.opz.prezzo > 0 ? Regole.montepremi(S.opz.prezzo, inGioco().reduce((s, g) => s + g.cartelle.length, 0), S.opz.tino) : null;
+  const sei7 = (n) => n === 67 && tanto() ? [() => {
+    $("fumetto").innerHTML = '<div class="sei7"><i>6</i><i>7</i></div><p><span style="--i:0">Six</span> <span style="--i:2">seven!</span></p>';
+    $("fumetto").hidden = false;
+  }, "v_six", "v_67", () => {
+    $("fumetto").hidden = true;
+  }] : [];
+  const frasi = (n) => {
+    var _a2;
+    return ((_a2 = S.rima) == null ? void 0 : _a2.n) === n ? ["n" + n, ...sei7(n), () => primoPiano2(S.rima.g, S.rima.testo, S.rima.n), ...S.rima.voce, viaPrimoPiano2] : ["n" + n, ...sei7(n)];
+  };
+  const nuvola = (t, cl = "", capo = "") => () => {
+    scena == null ? void 0 : scena.torna();
+    $("fumetto").innerHTML = `${capo}<p class="${cl}">${t.split(" ").map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(" ")}</p>`;
+    $("fumetto").hidden = false;
+  };
+  let presenta = null;
+  async function presentazione() {
+    const lista = S.gioc.filter((g) => g.cartelle.length);
+    if (!lista.length) return;
+    let salta = false;
+    presenta = () => {
+      salta = true;
+      Audio3.zitto();
+    };
+    bottoni2();
+    $("cTxt").textContent = "Ecco i giocatori";
+    try {
+      await Audio3.parla(pesca2(["v_inizio", "v_inizio2", "v_inizio3"].map((k) => ["", k]))[1], "v_gioca");
+      for (const g of lista) {
+        if (salta) break;
+        const k = nomeNoto(g.nome);
+        primoPiano2(g.id, g.nome + "!");
+        await Promise.all([k ? Audio3.parla("a_" + k) : null, attendi(k ? 1250 : 1e3)]);
+      }
+    } finally {
+      presenta = null;
+      viaPrimoPiano2();
+      bottoni2();
+    }
+    if (!salta) await attendi(500);
+  }
+  let sveglia = null;
+  async function tieniAcceso(si) {
+    var _a2;
+    try {
+      if (si) sveglia = await ((_a2 = navigator.wakeLock) == null ? void 0 : _a2.request("screen"));
+      else {
+        await (sveglia == null ? void 0 : sveglia.release());
+        sveglia = null;
+      }
+    } catch {
+    }
+  }
+  async function estrai() {
+    if (ruolo === "tel") return Rete.cmd("estrai");
+    if (presenta) return presenta();
+    if (occupato) return;
+    if (leggendo && !autoOn) return toast2("Sto leggendo la foto: aspetta un attimo, o premi Ferma.");
+    if (document.querySelector("dialog[open]") || leggendo) {
+      if (autoOn) {
+        clearTimeout(autoT);
+        autoT = setTimeout(estrai, 1e3);
+      }
+      return;
+    }
+    if (finita()) return chiediNuova2();
+    occupato = true;
+    bottoni2();
+    const inizio = Date.now();
+    try {
+      if (!S.estratti.length && tanto() && S.opz.pres && S.gioc.some((g) => g.cartelle.length)) await presentazione();
+      viaPrimoPiano2();
+      const usciti = new Set(S.estratti), dentro = [];
+      for (let n2 = 1; n2 < 91; n2++) if (!usciti.has(n2)) dentro.push(n2);
+      const n = dentro[Regole.caso(dentro.length)], primaV = vinte.length;
+      Audio3.zitto();
+      Audio3.scuoti();
+      $("cNum").textContent = "";
+      $("cTxt").textContent = "Rimescolo…";
+      const cera = scena;
+      scena == null ? void 0 : scena.estrai(n);
+      await attendi(scena && !calmo ? 1150 : 500);
+      S.estratti.push(n);
+      S.rima = null;
+      salva();
+      aggiorna2(true);
+      if (scena && scena !== cera) scena.sistema(S.estratti);
+      scena == null ? void 0 : scena.salta(S.gioc.filter((g) => g.cartelle.some((c) => c.righe.flat().includes(n))).map((g) => g.id));
+      const dopo = vinte.length > primaV ? [] : commento2(n);
+      if (S.opz.voce) await Promise.race([Audio3.parla("n" + n, ...sei7(n), ...dopo), attendi(18e3).then(() => {
+      })]);
+      else {
+        if (n === 67 && tanto()) {
+          sei7(n)[0]();
+          await attendi(2200);
+          viaPrimoPiano2();
+        }
+        const f = dopo.find((x) => typeof x === "function");
+        if (f) {
+          await attendi(900);
+          f();
+          await attendi(2900);
+        }
+      }
+      Audio3.zitto();
+      viaPrimoPiano2();
+      if (vinte.length > primaV) {
+        if (S.opz.voce) await attendi(150);
+        await annuncia(vinte.slice(primaV));
+      }
+    } catch (e) {
+      console.warn(e);
+      ferma2();
+      salva();
+      aggiorna2();
+    } finally {
+      occupato = false;
+      bottoni2();
+    }
+    if (autoOn && !finita()) {
+      clearTimeout(autoT);
+      autoT = setTimeout(estrai, Math.max(500, S.opz.sec * 1e3 - (Date.now() - inizio)));
+    } else if (autoOn) ferma2();
+  }
+  let daRidere = 0, zitto = 0, ultimoTipo = "";
+  const mischiaPesi = (l) => l.map((x) => [x, -Math.log((Regole.caso(9999) + 1) / 1e4) / x[1]]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+  async function annuncia(nuove) {
+    const w = nuove.at(-1), P = Regole.premi(S.opz.tino), p = P.find((x) => x.id === w.premio), chi = nomiDi(w), M = montepremi(), fine = finita();
+    $("vTit").textContent = p.nome + "!";
+    const q = M && M.quote[P.indexOf(p)];
+    $("vSub").textContent = `Con ${con(w.numero)}` + (q ? chi.length > 1 ? `. ${euro(q)} da dividere: ${euro(Math.floor(q / chi.length))} a testa` : `. Vince ${euro(q)}` : chi.length > 1 ? ". Premio da dividere" : "");
+    const G = inGioco(), us = new Set(S.estratti);
+    $("vLista").innerHTML = [...new Set(w.v.map((x) => x.g))].map((id) => {
+      const g = G.find((g2) => g2.id === id);
+      return `<div class="vinc"><div class="moneta">${ava(g, "grande")}</div><p class="chi">${esc(g.nome)}</p>` + [...new Set(w.v.filter((x) => x.g === id).map((x) => x.c))].map((cid) => {
+        const c = g.cartelle.find((c2) => c2.id === cid), r = w.v.filter((x) => x.c === cid).map((x) => x.r);
+        return `<div class="cartella" style="--foglio:${foglioDi(id)}"><div class="gr">${celle(c, r[0] === null ? "tutte" : r[0])}</div><div class="piede"><span>Cartella ${g.cartelle.indexOf(c) + 1}${r[0] === null ? "" : ", riga " + r.map((x) => x + 1).join(" e ")}</span></div></div>`;
+      }).join("") + "</div>";
+    }).join("");
+    $("vLista").className = "v" + Math.min(4, new Set(w.v.map((x) => x.g)).size);
+    $("vLista").querySelectorAll("i[data-n]").forEach((e) => {
+      if (us.has(+e.dataset.n)) e.classList.add("si");
+    });
+    $("vNuova").hidden = !fine;
+    $("vOk").textContent = fine ? "Chiudi" : autoOn ? "Continua" : "Avanti";
+    const ids = [...new Set(w.v.map((x) => x.g))], una = tanto() && ids.length === 1 && rimaNome(G.find((g) => g.id === ids[0]));
+    $("vRima").textContent = una ? una[0] : "";
+    const altri = S.gioc.filter((x) => !ids.includes(x.id) && x.cartelle.length).slice(0, 12);
+    $("vPista").innerHTML = altri.map((x, i) => `<span style="--d:${i % 4}">${ava(x)}</span>`).join("");
+    $("vPista").hidden = !altri.length;
+    viaPrimoPiano2();
+    scena == null ? void 0 : scena.festa(p.k, ids);
+    Audio3.festa(P.indexOf(p));
+    Audio3.musica(p.k === 15 ? 0 : p.k > 3 ? 22.5 : 7.5);
+    scena == null ? void 0 : scena.disco(true);
+    if (scena && !calmo) {
+      scena.primo(ids[0], true);
+      await attendi(1500);
+      scena == null ? void 0 : scena.torna();
+    }
+    apri2($("dVinci"));
+    const vince = G.find((g) => g.id === ids[0]), perde = tanto() && S.opz.sfotti && Regole.caso(2) && ids.length === 1 && altri.length ? scegli(altri) : null, presa = perde && sfida(perde, vince);
+    if (presa) $("vRima").textContent = presa.testo;
+    if (S.opz.parla !== "numeri") Audio3.parla(...voceVincita2(p.id, ids), ...presa ? presa.voce : []);
+    if (ruolo === "tv") Rete.avvisa();
+    const daSolo = ruolo === "tv" ? setTimeout(() => $("dVinci").close(), fine ? 6e4 : 14e3) : 0;
+    await new Promise((r) => $("dVinci").addEventListener("close", r, { once: true }));
+    clearTimeout(daSolo);
+    Audio3.zitto();
+    Audio3.fermaMusica();
+    scena == null ? void 0 : scena.disco(false);
+    if (fine) {
+      ferma2();
+      if (S.opz.voce && tanto()) Audio3.parla(pesca2([["", "v_fine"], ["", "v_fine2"]])[1]);
+    }
+  }
+  const trova = (nome) => S.gioc.find((g) => g.nome.toLowerCase() === nome.toLowerCase());
+  let viso = "";
+  let urlFoto = [];
+  const ritagli = /* @__PURE__ */ new WeakMap();
+  $("edLista").addEventListener("input", (e) => {
+    const i = +e.target.closest(".ed").dataset.i, c = S.bozza.schede[i];
+    const k = +e.target.dataset.k, v = e.target.value.replace(/\D/g, "");
+    e.target.value = v;
+    c.righe[Math.floor(k / 5)][k % 5] = v ? +v : null;
+    if (c.dubbi) c.dubbi = c.dubbi.filter((d) => c.righe.flat().includes(d));
+    c.note = [];
+    valuta2(i);
+    if (v.length === 2 && k < 14) e.target.closest(".ed").querySelector(`[data-k="${k + 1}"]`).focus();
+  });
+  $("edLista").addEventListener("paste", (e) => {
+    var _a2, _b;
+    const n = ((_b = (_a2 = e.clipboardData) == null ? void 0 : _a2.getData("text")) != null ? _b : "").match(/\d+/g);
+    if (!("k" in e.target.dataset) || !n || n.length < 2) return;
+    e.preventDefault();
+    const i = +e.target.closest(".ed").dataset.i, c = S.bozza.schede[i], k0 = +e.target.dataset.k;
+    n.slice(0, 15 - k0).forEach((x, j) => c.righe[Math.floor((k0 + j) / 5)][(k0 + j) % 5] = +x);
+    disegnaEditor2();
+  });
+  $("edLista").addEventListener("focusin", (e) => {
+    if ("k" in e.target.dataset) e.target.select();
+  });
+  $("edLista").addEventListener("click", (e) => {
+    if (!("togli" in e.target.dataset)) return;
+    S.bozza.schede.splice(+e.target.closest(".ed").dataset.i, 1);
+    S.bozza.schede.length ? disegnaEditor2() : $("edNo").click();
+  });
+  $("edPiu").onclick = () => {
+    const s = S.bozza.schede;
+    s.push(schedaVuota(""));
+    disegnaEditor2();
+    $("edLista").lastElementChild.scrollIntoView({ block: "nearest" });
+  };
+  const schedaVuota = (nome) => ({ nome, righe: [0, 1, 2].map(() => Array(5).fill(null)) });
+  $("edOk").onclick = () => {
+    const B = S.bozza, ok = B.schede.map((_, i) => valuta2(i, true)), k = ok.indexOf(false);
+    if (k >= 0) {
+      $("edLista").children[k].scrollIntoView({ block: "center" });
+      toast2("Sistema prima i numeri segnati in rosso.");
+      return;
+    }
+    if (B.modifica) {
+      const g = S.gioc.find((g2) => g2.id === B.modifica.g), c = g == null ? void 0 : g.cartelle.find((c2) => c2.id === B.modifica.c);
+      if (c) c.righe = B.schede[0].righe.map((r) => [...r].sort((a, b) => a - b));
+    } else {
+      const chiavi = new Set(S.gioc.flatMap((g) => g.cartelle.map((c) => c.righe.flat().sort().join())));
+      let doppie = 0;
+      const messi = /* @__PURE__ */ new Set(), di = $("edNome").value.trim() || prossimoNome2();
+      for (const s of B.schede) {
+        const f = [...s.righe.flat()].sort().join();
+        if (chiavi.has(f)) {
+          doppie++;
+          continue;
+        }
+        chiavi.add(f);
+        messi.add(mettiCartella2(di, s.righe));
+      }
+      const m = B.schede.length - doppie;
+      toast2((m === 1 ? "1 cartella in gioco" : `${m} cartelle in gioco`) + (doppie ? `, ${doppie} già presente e saltata.`.replace(/^, (\d\d|[2-9]) già presente e saltata/, ", $1 già presenti e saltate") : "."));
+      if (B.modulo) {
+        if (messi.size === 1) dai2([...messi][0]);
+        else $("nome").value = "";
+      }
+    }
+    $("dEd").close();
+    cambiato2();
+  };
+  $("edNome").oninput = (e) => {
+    if (S.bozza) S.bozza.nome = e.target.value;
+    disegnaChi2();
+  };
+  $("edChi").onclick = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    $("edNome").value = b.textContent;
+    if (S.bozza) S.bozza.nome = b.textContent;
+    disegnaChi2();
+  };
+  $("edNo").onclick = () => $("dEd").close();
+  $("dEd").addEventListener("close", () => {
+    if ($("dEd").open) return;
+    S.bozza = null;
+    salva();
+  });
+  const Lettura = /* @__PURE__ */ (() => {
+    let w = null, seq = 0, pronto = null, stop = 0, soloPagina = false, riposo = 0;
+    const attese = /* @__PURE__ */ new Map();
+    const chiama = (m, tr = []) => new Promise((si, no) => {
+      const id = ++seq;
+      attese.set(id, [si, no]);
+      w.postMessage({ ...m, id }, tr);
+    });
+    const chiudi = (e) => {
+      for (const [, no] of attese.values()) no(e);
+      attese.clear();
+      try {
+        w == null ? void 0 : w.terminate();
+      } catch {
+      }
+      w = null;
+    };
+    const smonta = (e) => {
+      stop++;
+      clearTimeout(riposo);
+      chiudi(e);
+      pronto = null;
+    };
+    const entro = (p, ms) => Promise.race([p, attendi(ms).then(() => {
+      throw new Error("lento");
+    })]);
+    const vivo = (g) => {
+      if (g !== stop) throw new Error("fermato");
+    };
+    async function avvia3() {
+      const g = stop, pesi = await fetch("lettore.json").then((r) => {
+        if (!r.ok) throw new Error("pesi");
+        return r.json();
+      }).then((j) => {
+        const s = atob(j.pesi), b = new Uint8Array(s.length);
+        for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i);
+        return b.buffer;
+      });
+      vivo(g);
+      if (!soloPagina) try {
+        w = new Worker("lettore.js");
+        w.onerror = () => chiudi(new Error("worker"));
+        w.onmessage = (e) => {
+          const a = attese.get(e.data.id);
+          if (!a) return;
+          attese.delete(e.data.id);
+          e.data.ok ? a[0](e.data) : a[1](new Error(e.data.errore));
+        };
+        await entro(chiama({ tipo: "carica", buf: pesi.slice(0) }), 2e4);
+        w.onerror = () => smonta(new Error("worker"));
+        return "sotto";
+      } catch (e) {
+        vivo(g);
+        chiudi(e);
+        soloPagina = true;
+      }
+      if (typeof Lettore === "undefined") await new Promise((si, no) => {
+        const s = document.createElement("script");
+        s.src = "lettore.js";
+        s.onload = si;
+        s.onerror = no;
+        document.head.append(s);
+      });
+      await Lettore.carica(pesi);
+      vivo(g);
+      return "pagina";
+    }
+    async function leggi(d, l, h) {
+      clearTimeout(riposo);
+      const g = stop;
+      pronto != null ? pronto : pronto = avvia3();
+      let m;
+      try {
+        m = await pronto;
+      } catch (e) {
+        if (g === stop) pronto = null;
+        throw e;
+      }
+      vivo(g);
+      if (m === "pagina") {
+        await attendi(60);
+        vivo(g);
+        return Lettore.foto(d, l, h);
+      }
+      try {
+        return (await entro(chiama({ tipo: "foto", buf: d.buffer, w: l, h }, [d.buffer]), 9e4)).schede;
+      } catch (e) {
+        if (e.message === "lento") smonta(e);
+        throw e;
+      }
+    }
+    const riposa = () => {
+      clearTimeout(riposo);
+      riposo = setTimeout(() => {
+        if (!attese.size && !soloPagina) smonta(new Error("riposo"));
+      }, 12e4);
+    };
+    return { leggi, riposa, scalda: () => {
+      pronto != null ? pronto : pronto = avvia3();
+      const p = pronto;
+      p.then(riposa).catch(() => {
+        if (pronto === p) pronto = null;
+      });
+    }, smonta };
+  })();
+  async function prepara(f, max = 2200) {
+    var _a2;
+    let url;
+    try {
+      let im;
+      try {
+        im = await createImageBitmap(f, { imageOrientation: "from-image" });
+      } catch {
+        url = URL.createObjectURL(f);
+        im = new Image();
+        im.src = url;
+        await im.decode();
+      }
+      const w = im.width, h = im.height, k = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+      c.width = Math.round(w * k);
+      c.height = Math.round(h * k);
+      const x = c.getContext("2d");
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(im, 0, 0, c.width, c.height);
+      (_a2 = im.close) == null ? void 0 : _a2.call(im);
+      const b = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.92));
+      c.width = c.height = 0;
+      return b != null ? b : f;
+    } catch {
+      return f;
+    } finally {
+      if (url) URL.revokeObjectURL(url);
+    }
+  }
+  let leggendo = null;
+  async function leggiFoto(lista, nome, modulo = false) {
+    var _a2;
+    const file = [...lista].slice(0, 12);
+    if (!file.length) return;
+    if (leggendo) {
+      toast2("Sto già leggendo le foto.");
+      return;
+    }
+    if (lista.length > 12) toast2("Leggo le prime 12 foto: le altre mandale dopo.");
+    ferma2();
+    const ctl = leggendo = new AbortController(), pronte = [], schede = [];
+    let errore = "", gemelle = 0;
+    ctl.signal.addEventListener("abort", () => Lettura.smonta(new Error("fermato")));
+    $("lettura").hidden = false;
+    $("lTxt").textContent = "Apro la foto…";
+    $("lettura").scrollIntoView({ block: "nearest" });
+    for (let i = 0; i < file.length && !ctl.signal.aborted; i++) {
+      let im = null, url = "", c = null;
+      try {
+        $("lTxt").textContent = file.length > 1 ? `Leggo la foto ${i + 1} di ${file.length}…` : "Cerco le cartelle e leggo i numeri…";
+        await attendi(40);
+        const f = await prepara(file[i], 2600);
+        if (ctl.signal.aborted) break;
+        pronte.push(f);
+        try {
+          im = await createImageBitmap(f);
+        } catch {
+          try {
+            url = URL.createObjectURL(f);
+            im = new Image();
+            im.src = url;
+            await im.decode();
+          } catch {
+            im = null;
+          }
+        }
+        if (!im || !im.width) {
+          errore || (errore = "Questa foto non si apre: prova con un altro scatto.");
+          continue;
+        }
+        c = document.createElement("canvas");
+        c.width = im.width;
+        c.height = im.height;
+        const x = c.getContext("2d", { willReadFrequently: true });
+        x.drawImage(im, 0, 0);
+        const tutta = x.getImageData(0, 0, c.width, c.height), l = await Lettura.leggi(tutta.data.slice(), c.width, c.height);
+        if (ctl.signal.aborted) break;
+        if (!l.length) errore || (errore = "In questa foto non ho trovato cartelle: avvicinati, con la luce buona e tutta la cartella dentro.");
+        for (const s of l) {
+          const us = new Set(s.righe.flat()), k = schede.findIndex((q) => q.foto !== i && q.righe.flat().filter((n3) => us.has(n3)).length > 12);
+          if (k >= 0) {
+            gemelle++;
+            if (schede[k].dubbi.length <= s.dubbi.length) continue;
+          }
+          const n2 = { nome, righe: s.righe, dubbi: s.dubbi, letta: true, note: [], foto: i };
+          try {
+            ritagli.set(n2, raddrizza2(tutta, s.quad));
+          } catch (e) {
+            console.warn(e);
+          }
+          if (k >= 0) schede[k] = n2;
+          else schede.push(n2);
+        }
+      } catch (e) {
+        if (ctl.signal.aborted) break;
+        console.warn(e);
+        errore || (errore = file.length > 1 ? `La foto ${i + 1} non è stata letta: rifalla.` : "La foto non è stata letta: riprova.");
+      } finally {
+        if (url) URL.revokeObjectURL(url);
+        (_a2 = im == null ? void 0 : im.close) == null ? void 0 : _a2.call(im);
+        if (c) c.width = c.height = 0;
+      }
+    }
+    if (!ctl.signal.aborted) Lettura.riposa();
+    leggendo = null;
+    $("lettura").hidden = true;
+    if (ctl.signal.aborted) return;
+    while (document.querySelector("dialog[open]") || occupato) await attendi(300);
+    const n = schede.length, d = schede.reduce((a, s) => a + s.dubbi.length, 0);
+    if (n) apriEditor2(schede, { modulo, nome, sub: `${errore ? errore + " " : ""}Ho trovato ${n === 1 ? "1 cartella" : n + " cartelle"} e le ho divise. ${d ? `${d === 1 ? "Un numero è" : d + " numeri sono"} in giallo: guardali bene.` : "Dai un’occhiata e conferma."} Se ne manca una, aggiungila in fondo.` });
+    else apriEditor2([schedaVuota(nome)], { modulo, nome, foto: pronte, sub: errore + " Oppure scrivi i numeri guardando la foto qui sotto." });
+  }
+  async function ritaglia(f) {
+    const b = await prepara(f), url = URL.createObjectURL(b), im = new Image();
+    im.src = url;
+    try {
+      await im.decode();
+    } catch {
+      URL.revokeObjectURL(url);
+      toast2("Questa foto non si apre: prova con un altro scatto.");
+      return null;
+    }
+    const c = $("rCv"), x = c.getContext("2d"), L = c.width, base = L / Math.min(im.width, im.height);
+    let z = 1, px = im.width / 2, py = im.height > im.width ? im.width / 2 + (im.height - im.width) * 0.3 : im.height / 2, da = null;
+    const disegna = () => {
+      const m = L / (base * z) / 2;
+      px = Math.max(m, Math.min(im.width - m, px));
+      py = Math.max(m, Math.min(im.height - m, py));
+      x.drawImage(im, px - m, py - m, 2 * m, 2 * m, 0, 0, L, L);
+    };
+    $("rZoom").value = 1;
+    $("rZoom").oninput = (e) => {
+      z = +e.target.value;
+      disegna();
+    };
+    c.onpointerdown = (e) => {
+      da = [e.clientX, e.clientY];
+      try {
+        c.setPointerCapture(e.pointerId);
+      } catch {
+      }
+    };
+    c.onpointermove = (e) => {
+      if (!da) return;
+      const k = L / c.clientWidth / (base * z);
+      px -= (e.clientX - da[0]) * k;
+      py -= (e.clientY - da[1]) * k;
+      da = [e.clientX, e.clientY];
+      disegna();
+    };
+    c.onpointerup = c.onpointercancel = () => {
+      da = null;
+    };
+    disegna();
+    let r = null;
+    $("rOk").onclick = () => {
+      const o = document.createElement("canvas");
+      o.width = o.height = 224;
+      o.getContext("2d").drawImage(c, 0, 0, 224, 224);
+      r = o.toDataURL("image/jpeg", 0.86);
+      $("dRit").close();
+    };
+    $("rNo").onclick = () => $("dRit").close();
+    while (occupato || document.querySelector("dialog[open]")) await attendi(200);
+    apri2($("dRit"));
+    await new Promise((s) => $("dRit").addEventListener("close", s, { once: true }));
+    URL.revokeObjectURL(url);
+    return FOTO_OK.test(r != null ? r : "") ? r : null;
+  }
+  addEventListener("pointerdown", Audio3.sblocca, true);
+  addEventListener("keydown", Audio3.sblocca, true);
+  addEventListener("click", Audio3.sblocca, true);
+  $("estrai").onclick = () => {
+    if (ruolo === "tel") return Rete.estrai();
+    clearTimeout(autoT);
+    estrai();
+  };
+  $("auto").onclick = () => {
+    if (ruolo === "tel") return Rete.cmd("auto");
+    if (autoOn) return ferma2();
+    autoOn = true;
+    tieniAcceso(true);
+    bottoni2();
+    if (!occupato) estrai();
+  };
+  $("ripeti").onclick = () => {
+    if (ruolo === "tel") return Rete.cmd("ripeti");
+    if (occupato) return;
+    const n = S.estratti.at(-1);
+    if (n) {
+      if (!S.opz.voce) toast2("La voce è spenta: accendila in alto.");
+      Audio3.parla(...frasi(n));
+    }
+  };
+  $("annulla").onclick = () => {
+    if (ruolo === "tel") return Rete.cmd("annulla");
+    if (occupato || !S.estratti.length) return;
+    Audio3.zitto();
+    viaPrimoPiano2();
+    const n = S.estratti.pop();
+    S.rima = null;
+    salva();
+    aggiorna2();
+    scena == null ? void 0 : scena.sistema(S.estratti);
+    toast2(`${maiu(con(n))} è tornato nel panariello.`);
+  };
+  $("nuovaP").onclick = () => {
+    if (!occupato) {
+      ferma2();
+      chiediNuova2();
+    }
+  };
+  $("vOk").onclick = () => $("dVinci").close();
+  $("vNuova").onclick = () => {
+    $("dVinci").addEventListener("close", () => setTimeout(chiediNuova2, 150), { once: true });
+    $("dVinci").close();
+  };
+  $("bVoce").onclick = () => {
+    S.opz.voce = !S.opz.voce;
+    if (!S.opz.voce) {
+      Audio3.zitto();
+      viaPrimoPiano2();
+    }
+    salva();
+    bottoni2();
+  };
+  $("lStop").onclick = () => leggendo == null ? void 0 : leggendo.abort();
+  const libero = () => {
+    if (occupato) {
+      toast2("Aspetta che finisca la chiamata.");
+      return true;
+    }
+    ferma2();
+    return false;
+  };
+  $("nuovo").onsubmit = (e) => {
+    var _a2;
+    e.preventDefault();
+    if (libero()) return;
+    const nome = $("nome").value.trim().replace(/\s+/g, " ");
+    if (!nome && !viso) {
+      $("nome").focus();
+      toast2("Scrivi prima il nome.");
+      return;
+    }
+    const gia = nome && trova(nome), g = mettiCartella2(nome, null);
+    dai2(g);
+    cambiato2();
+    $("nome").blur();
+    toast2(gia ? `${g.nome} c'era già.` : `${g.nome} è in gioco: aggiungi le sue cartelle.`);
+    (_a2 = document.querySelector(`#gioc article[data-g="${CSS.escape(g.id)}"]`)) == null ? void 0 : _a2.scrollIntoView({ block: "center", behavior: calmo ? "auto" : "smooth" });
+  };
+  $("fViso").onchange = async (e) => {
+    ferma2();
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (f) {
+      const r = await ritaglia(f);
+      if (r) mostraViso2(r);
+    }
+  };
+  $("nome").addEventListener("focus", Lettura.scalda, { once: true });
+  $("nRiv").onclick = () => {
+    $("dNuova").close();
+    ricomincia2(false);
+  };
+  $("nNuove").onclick = () => {
+    $("dNuova").close();
+    ricomincia2(true);
+  };
+  $("nNo").onclick = () => $("dNuova").close();
+  $("fFoto").onchange = (e) => {
+    const f = [...e.target.files];
+    e.target.value = "";
+    leggiFoto(f, $("nome").value.trim(), true);
+  };
+  $("bMano").onclick = () => {
+    if (libero()) return;
+    apriEditor2([schedaVuota($("nome").value.trim())], { modulo: true, sub: "Scrivi i 5 numeri di ogni riga, come sulla cartella." });
+  };
+  $("bCaso").onclick = () => libero() || aCaso2($("nome").value, true);
+  $("bProva").onclick = () => {
+    if (libero()) return;
+    for (const n of ["Roberto", "Nora", "Carlo"]) mettiCartella2(n, Regole.cartellaACaso());
+    cambiato2();
+    toast2("Aggiunti 3 partecipanti finti. Premi Estrai.");
+  };
+  $("bTutti").onclick = () => {
+    if (libero()) return;
+    for (const k in F.nomi) if (!S.gioc.some((g) => nomeNoto(g.nome) === k)) mettiCartella2(F.nomi[k].n, null);
+    cambiato2();
+    toast2("Aggiunti tutti: ora metti foto e cartelle di ognuno.");
+  };
+  $("gioc").addEventListener("click", async (e) => {
+    const a = e.target.dataset.a, g = S.gioc.find((g2) => {
+      var _a2;
+      return g2.id === ((_a2 = e.target.closest("article")) == null ? void 0 : _a2.dataset.g);
+    });
+    if (!a || !g || a === "foto" || a === "viso") return;
+    if (occupato) {
+      toast2("Aspetta che finisca la chiamata.");
+      return;
+    }
+    ferma2();
+    if (a === "caso") aCaso2(g.nome);
+    if (a === "mano") apriEditor2([schedaVuota(g.nome)], { sub: "Scrivi i 5 numeri di ogni riga, come sulla cartella." });
+    if (a === "mod") {
+      const c = g.cartelle.find((c2) => c2.id === e.target.closest(".cartella").dataset.c);
+      apriEditor2([{ nome: g.nome, righe: c.righe.map((r) => [...r]) }], { modifica: { g: g.id, c: c.id }, sub: `Cartella di ${g.nome}` });
+      $("edLista").querySelector("[data-togli]").hidden = true;
+    }
+    if (a === "via" && await chiedi2(`Togliere ${g.nome}?`, "Spariscono anche le sue cartelle.", "Togli")) {
+      S.gioc = S.gioc.filter((x) => x !== g);
+      cambiato2();
+    }
+  });
+  $("gioc").addEventListener("change", async (e) => {
+    if (e.target.dataset.a !== "viso") return;
+    const f = e.target.files[0], id = e.target.closest("article").dataset.g;
+    e.target.value = "";
+    ferma2();
+    const r = f && await ritaglia(f), g = S.gioc.find((g2) => g2.id === id);
+    if (r && g) {
+      g.foto = r;
+      salva();
+      disegnaGiocatori2();
+      toast2(`Foto di ${g.nome} salvata.`);
+    }
+  });
+  $("gioc").addEventListener("change", (e) => {
+    if (e.target.dataset.a !== "foto") return;
+    const f = [...e.target.files], g = S.gioc.find((g2) => g2.id === e.target.closest("article").dataset.g);
+    e.target.value = "";
+    if (g) leggiFoto(f, g.nome);
+  });
+  $("bOpz").onclick = () => {
+    if (occupato) return;
+    ferma2();
+    const o = S.opz;
+    $("oSec").value = String(o.sec);
+    $("oTono").value = o.tono;
+    $("oParla").value = o.parla;
+    quantoParla();
+    $("oRim").checked = o.rime;
+    $("oPres").checked = o.pres;
+    $("oSfo").checked = o.sfotti;
+    $("oRide").checked = o.ride;
+    $("oMus").checked = o.musica;
+    $("oSuo").checked = o.suoni;
+    $("oTino").checked = o.tino;
+    $("oPre").value = o.prezzo;
+    apri2($("dOpz"));
+  };
+  $("oSenti").onclick = () => {
+    const era = S.opz.voce, tono = S.opz.tono;
+    S.opz.voce = true;
+    S.opz.tono = $("oTono").value;
+    Audio3.parla("n23", ...{ tanto: ["b_roberto_0", "w_ambo_carlo"], poco: ["w_ambo_carlo"], numeri: ["n45"] }[$("oParla").value]);
+    $("oSenti").textContent = "Riascolta";
+    provaV != null ? provaV : provaV = [era, tono];
+  };
+  let provaV = null;
+  const quantoParla = () => {
+    const no = $("oParla").value !== "tanto";
+    for (const k of ["oRim", "oSfo", "oRide", "oPres"]) {
+      $(k).disabled = no;
+      $(k).closest("label").style.opacity = no ? 0.45 : "";
+    }
+  };
+  $("oParla").onchange = quantoParla;
+  if (document.fullscreenEnabled) {
+    $("oFull").hidden = false;
+    $("oFull").onclick = () => {
+      (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => toast2("Qui lo schermo intero non è permesso."));
+      $("dOpz").close();
+    };
+  }
+  $("oOk").onclick = () => $("dOpz").close();
+  $("dOpz").addEventListener("close", () => {
+    if (provaV) {
+      S.opz.voce = provaV[0];
+      provaV = null;
+    }
+    Audio3.zitto();
+    viaPrimoPiano2();
+    const p = Math.round((parseFloat(String($("oPre").value).replace(",", ".")) || 0) * 100) / 100;
+    S.opz.parla = $("oParla").value;
+    if (!tanto()) S.rima = null;
+    Object.assign(S.opz, { sec: +$("oSec").value || 7, tono: $("oTono").value === "donna" ? "donna" : "uomo", rime: $("oRim").checked, pres: $("oPres").checked, sfotti: $("oSfo").checked, ride: $("oRide").checked, musica: $("oMus").checked, suoni: $("oSuo").checked, tino: $("oTino").checked, prezzo: Math.min(100, Math.max(0, p)) });
+    cambiato2();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      Audio3.dormi();
+      return;
+    }
+    Audio3.sblocca();
+    if (autoOn) tieniAcceso(true);
+  });
+  const Rete = (() => {
+    const MEMO = CHIAVE + "-filo", qui = /^http/.test(location.protocol) && !/claude/.test(location.hostname);
+    const BASE = qui ? location.href.split(/[?#]/)[0].replace(/(index\.html|tv\/?)$/, "") : "https://csemprionio-afk.github.io/tombola/";
+    const avvio = Date.now();
+    let codice = "", rev = 0, avvT = 0;
+    const impronta = (f) => f ? f.length + "." + f.slice(-14) : "";
+    const ricorda = () => {
+      try {
+        ruolo ? localStorage.setItem(MEMO, JSON.stringify({ ruolo, codice, t: Date.now() })) : localStorage.removeItem(MEMO);
+      } catch {
+      }
+    };
+    const telefoni = /* @__PURE__ */ new Map();
+    let fatti = [], coda = [], svT = 0, vetT = 0, vetI = 0;
+    const ultimi = {};
+    const collegati = () => [...telefoni.values()].filter((t) => Date.now() - t < 45e3).length;
+    const stato = () => ({ t: "stato", r: ++rev, avvio, s: { gioc: S.gioc.map(({ foto: foto2, ...g }) => ({ ...g, f: impronta(foto2) })), estratti: S.estratti, opz: S.opz, rima: S.rima }, auto: autoOn, occ: occupato, vinci: $("dVinci").open ? $("vTit").textContent : "", salta: !!presenta, visti: fatti.slice(-60) });
+    const avvisa = () => {
+      if (ruolo !== "tv") return;
+      clearTimeout(avvT);
+      avvT = setTimeout(() => Filo.manda(stato()), 90);
+    };
+    function daTelefono(m) {
+      const nuovo = !telefoni.has(m.da) || Date.now() - telefoni.get(m.da) > 45e3;
+      telefoni.set(m.da, Date.now());
+      if (nuovo) {
+        toast2("Telefono collegato!");
+        schermata();
+      }
+      if (m.t === "ciao") return avvisa();
+      if (m.t === "dammi") {
+        const g = S.gioc.find((g2) => g2.id === m.id);
+        if (g == null ? void 0 : g.foto) Filo.manda({ t: "foto", id: g.id, foto: g.foto });
+        return;
+      }
+      if (m.t !== "op" || !m.id) return;
+      if (fatti.includes(m.id)) return avvisa();
+      if (m.op === "cmd") {
+        fatti.push(m.id);
+        comando(m.c);
+        avvisa();
+      } else if (!coda.some((o) => o.id === m.id)) {
+        coda.push(m);
+        svuota();
+      }
+    }
+    function svuota() {
+      clearTimeout(svT);
+      if (occupato) {
+        svT = setTimeout(svuota, 300);
+        return;
+      }
+      while (coda.length) {
+        const m = coda.shift();
+        fatti.push(m.id);
+        try {
+          applica(m);
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      avvisa();
+    }
+    function applica(m) {
+      var _a2, _b, _c, _d;
+      if (m.op === "opz") {
+        S.opz = sano2({ opz: { ...S.opz, ...m.opz } }).opz;
+        if (!tanto()) S.rima = null;
+        return cambiato2();
+      }
+      const chi = m.da + ((_b = m.gid) != null ? _b : (_a2 = m.g) == null ? void 0 : _a2.id);
+      if (((_c = ultimi[chi]) != null ? _c : 0) > m.k) return;
+      ultimi[chi] = m.k;
+      if (m.op === "via") {
+        S.gioc = S.gioc.filter((g2) => g2.id !== m.gid);
+        return cambiato2();
+      }
+      if (m.op !== "gioc") return;
+      const n = sano2({ gioc: [m.g] }).gioc[0];
+      if (!n || !n.nome) return;
+      let g = S.gioc.find((x) => x.id === n.id), prima2 = (_d = g == null ? void 0 : g.cartelle.length) != null ? _d : 0;
+      if (g) {
+        g.nome = n.nome;
+        g.cartelle = n.cartelle;
+      } else if (g = trova(n.nome)) {
+        prima2 = g.cartelle.length;
+        const ce = new Set(g.cartelle.map((c) => c.righe.flat().join()));
+        g.cartelle.push(...n.cartelle.filter((c) => !ce.has(c.righe.flat().join())));
+      } else {
+        if (S.gioc.length > 39) return;
+        g = n;
+        S.gioc.push(g);
+        toast2(`Benvenuto al tavolo: ${g.nome}!`);
+      }
+      if ("foto" in m.g) g.foto = n.foto;
+      cambiato2();
+      if (g.cartelle.length > prima2) {
+        toast2(`${g.nome}: ${g.cartelle.length === 1 ? "1 cartella" : g.cartelle.length + " cartelle"} in gioco.`);
+        vetrina(g.id);
+      }
+    }
+    function comando(c) {
+      if (c === "estrai") {
+        if ($("dVinci").open) return $("dVinci").close();
+        if (presenta) return presenta();
+        if (!finita()) {
+          clearTimeout(autoT);
+          estrai();
+        }
+      } else if (c === "auto") {
+        if ($("dVinci").open) $("dVinci").close();
+        $("auto").onclick();
+      } else if (c === "ripeti" || c === "annulla") $(c).onclick();
+      else if (c === "rivincita" || c === "nuove") {
+        ferma2();
+        if ($("dVinci").open) $("dVinci").close();
+        if (presenta) presenta();
+        const via = () => occupato ? setTimeout(via, 200) : ricomincia2(c === "nuove");
+        via();
+      }
+    }
+    function vetrina(id) {
+      if (ruolo !== "tv") return;
+      clearTimeout(vetT);
+      const l = S.gioc.filter((g2) => g2.cartelle.length), el = $("vetrina");
+      if (!l.length) {
+        el.innerHTML = '<p class="vuota">Dal telefono: scrivi il nome, fotografa le cartelle e compaiono qui.</p>';
+        return;
+      }
+      const n = S.estratti.at(-1), ha = (c2) => c2.righe.flat().includes(n);
+      let i = l.findIndex((g2) => g2.id === id);
+      if (i < 0) i = ++vetI % l.length;
+      vetI = i;
+      const g = l[i], us = new Set(S.estratti);
+      const c = [...g.cartelle].sort((a, b) => ha(b) - ha(a)).slice(0, 6);
+      el.style.setProperty("--foglio", foglioDi(g.id));
+      el.innerHTML = `<div class="testaG">${ava(g)}<h3>${esc(g.nome)}</h3><span>${g.cartelle.length > 6 ? `6 di ${g.cartelle.length} cartelle` : g.cartelle.length === 1 ? "1 cartella" : g.cartelle.length + " cartelle"}</span></div><div class="cartelle n${c.length}">${c.map((c2) => `<div class="cartella"><div class="gr">${celle(c2)}</div></div>`).join("")}</div>`;
+      el.querySelectorAll("i[data-n]").forEach((e) => {
+        const x = +e.dataset.n;
+        if (us.has(x)) e.classList.add("si");
+        if (x === n) e.classList.add("ora");
+      });
+      vetT = setTimeout(vetrina, 8e3);
+    }
+    function schermata() {
+      if (ruolo !== "tv") return;
+      const n = collegati(), link = BASE + "?c=" + codice;
+      if ($("tvQr").dataset.c !== codice) {
+        const q = qrcode(0, "M");
+        q.addData(link);
+        q.make();
+        $("tvQr").dataset.c = codice;
+        $("tvQr").innerHTML = $("tvQr2").innerHTML = q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+        $("tvCod").textContent = $("tvCod2").textContent = codice.slice(0, 3) + " " + codice.slice(3);
+      }
+      $("tvInv").hidden = n > 0 || S.gioc.length > 0 && S.estratti.length > 0;
+      $("tvAng").hidden = !$("tvInv").hidden;
+      $("tvTel").textContent = Filo.attivo() ? n ? n === 1 ? "1 telefono collegato" : n + " telefoni collegati" : "Aspetto il primo telefono…" : "Mi collego a internet…";
+      $("tvTel2").textContent = n ? n === 1 ? "1 telefono" : n + " telefoni" : "Inquadrami!";
+      $("tvOk").hidden = Audio3.acceso() || !S.opz.voce;
+    }
+    let ombra = /* @__PURE__ */ new Map(), ombraOpz = "", attese = [], k = 0, vivo = 0, tvAvvio = 0, tvRev = 0, prima = true, remoto = {}, applico = false, locali = [], sceglie = 0, rimandato = false;
+    const foto = {};
+    const corpo = (g) => JSON.stringify([g.nome, g.cartelle]);
+    const manda = (o) => {
+      var _a2;
+      o.quando = Date.now();
+      o.volte = ((_a2 = o.volte) != null ? _a2 : 0) + 1;
+      const { quando, volte, nata, ...m } = o;
+      Filo.manda({ t: "op", ...m });
+    };
+    function op(o) {
+      o = { id: Filo.caso(10), k: Date.now() * 100 + ++k % 100, nata: Date.now(), ...o };
+      attese.push(o);
+      manda(o);
+      return o;
+    }
+    function cmd(c) {
+      if (!collegato()) return toast2("Cerco ancora la TV: aspetta un attimo.");
+      op({ op: "cmd", c });
+      if (c === "estrai") {
+        remoto.occ = true;
+        bottoniTel();
+      }
+    }
+    function spingi() {
+      if (applico) return;
+      for (const g of S.gioc) {
+        const o2 = ombra.get(g.id), c = corpo(g), f = impronta(g.foto);
+        if (o2 && o2.c === c && o2.f === f) continue;
+        const vecchia = attese.find((a) => a.op === "gioc" && a.g.id === g.id), m = { id: g.id, nome: g.nome, cartelle: g.cartelle };
+        if ((o2 == null ? void 0 : o2.f) !== f || vecchia && "foto" in vecchia.g) m.foto = g.foto;
+        attese = attese.filter((a) => a !== vecchia);
+        if (g.foto) foto[g.id] = g.foto;
+        ombra.set(g.id, { c, f });
+        op({ op: "gioc", g: m });
+      }
+      for (const id of [...ombra.keys()]) if (!S.gioc.some((g) => g.id === id)) {
+        ombra.delete(id);
+        attese = attese.filter((a) => a.op !== "gioc" || a.g.id !== id);
+        op({ op: "via", gid: id });
+      }
+      const o = JSON.stringify(S.opz);
+      if (o !== ombraOpz) {
+        ombraOpz = o;
+        attese = attese.filter((a) => a.op !== "opz");
+        op({ op: "opz", opz: { ...S.opz } });
+      }
+    }
+    function daTv(m) {
+      var _a2, _b;
+      if (m.t === "foto") {
+        const g = S.gioc.find((g2) => g2.id === m.id);
+        if (FOTO_OK.test((_a2 = m.foto) != null ? _a2 : "")) {
+          foto[m.id] = m.foto;
+          if (g && !g.foto) {
+            g.foto = m.foto;
+            ombra.set(g.id, { c: corpo(g), f: impronta(g.foto) });
+            ridisegna();
+          }
+        }
+        return;
+      }
+      if (m.t !== "stato" || m.avvio < tvAvvio || m.avvio === tvAvvio && m.r <= tvRev) return;
+      const appena = !collegato();
+      tvAvvio = m.avvio;
+      tvRev = m.r;
+      vivo = Date.now();
+      attese = attese.filter((a) => !m.visti.includes(a.id));
+      const x = sano2({ gioc: m.s.gioc, estratti: m.s.estratti, opz: m.s.opz, rima: m.s.rima }), segnoP = JSON.stringify(S.gioc.map((g) => [g.id, corpo(g), impronta(g.foto)])), eraE = S.estratti.length, erano = vinte.length, partita = JSON.stringify([S.estratti, S.opz, S.rima]);
+      x.gioc.forEach((g, i) => {
+        var _a3, _b2;
+        const f = (_b2 = (_a3 = m.s.gioc.find((q) => String(q.id) === g.id)) == null ? void 0 : _a3.f) != null ? _b2 : "";
+        if (f && impronta(foto[g.id]) === f) g.foto = foto[g.id];
+        else if (f && !(chieste[g.id + f] > Date.now() - 4e3)) {
+          chieste[g.id + f] = Date.now();
+          Filo.manda({ t: "dammi", id: g.id });
+        }
+      });
+      ombra = new Map(x.gioc.map((g, i) => {
+        var _a3, _b2;
+        return [g.id, { c: corpo(g), f: (_b2 = (_a3 = m.s.gioc.find((q) => String(q.id) === g.id)) == null ? void 0 : _a3.f) != null ? _b2 : "" }];
+      }));
+      ombraOpz = JSON.stringify(x.opz);
+      for (const a of attese) {
+        if (a.op === "gioc") {
+          const y = { id: a.g.id, nome: a.g.nome, cartelle: a.g.cartelle, foto: (_b = foto[a.g.id]) != null ? _b : "" }, i = x.gioc.findIndex((g) => g.id === y.id);
+          i < 0 ? x.gioc.push(y) : x.gioc[i] = y;
+          ombra.set(y.id, { c: corpo(y), f: impronta(y.foto) });
+        } else if (a.op === "via") {
+          x.gioc = x.gioc.filter((g) => g.id !== a.gid);
+          ombra.delete(a.gid);
+        } else if (a.op === "opz") {
+          x.opz = { ...a.opz };
+          ombraOpz = JSON.stringify(x.opz);
+        }
+      }
+      applico = true;
+      const seq = S.seq;
+      S.gioc = x.gioc;
+      S.estratti = x.estratti;
+      S.opz = x.opz;
+      S.rima = x.rima;
+      S.seq = seq;
+      autoOn = !!m.auto;
+      remoto = { occ: m.occ, vinci: m.vinci, salta: m.salta };
+      applico = false;
+      if (segnoP !== JSON.stringify(S.gioc.map((g) => [g.id, corpo(g), impronta(g.foto)]))) ridisegna();
+      else if (partita !== JSON.stringify([S.estratti, S.opz, S.rima])) aggiorna2(S.estratti.length === eraE + 1);
+      else bottoni2();
+      if (S.estratti.length !== eraE) {
+        scena == null ? void 0 : scena.sistema(S.estratti);
+        if (S.estratti.length === eraE + 1) {
+          const n = S.estratti.at(-1);
+          scena == null ? void 0 : scena.salta(S.gioc.filter((g) => g.cartelle.some((c) => c.righe.flat().includes(n))).map((g) => g.id));
+        }
+      }
+      if (!prima && vinte.length > erano && S.estratti.length === eraE + 1) {
+        const w = vinte.at(-1), P = Regole.premi(S.opz.tino).find((p) => p.id === w.premio);
+        toast2(`${P.nome}! ${elenco(nomiDi(w))}`);
+      }
+      if (prima) {
+        prima = false;
+        if (!S.gioc.length && locali.length) {
+          S.gioc = locali.map((g) => ({ ...g }));
+          disegnaGiocatori2();
+          salva();
+          toast2("Collegato! I tuoi giocatori sono già sulla TV.");
+        } else toast2("Collegato alla TV! Aggiungi giocatori e cartelle da qui.");
+        if ($("dTv").open) $("dTv").close();
+      }
+      if (appena) barra();
+    }
+    const chieste = {};
+    function ridisegna() {
+      if (Date.now() - sceglie < 12e4) {
+        rimandato = true;
+        aggiorna2();
+        return;
+      }
+      disegnaGiocatori2();
+    }
+    $("gioc").addEventListener("click", (e) => {
+      if (ruolo === "tel" && e.target.type === "file") sceglie = Date.now();
+    }, true);
+    const scelta = () => {
+      if (!sceglie) return;
+      setTimeout(() => {
+        sceglie = 0;
+        if (rimandato) {
+          rimandato = false;
+          disegnaGiocatori2();
+        }
+      }, 1200);
+    };
+    $("gioc").addEventListener("change", scelta);
+    addEventListener("focus", () => setTimeout(scelta, 2500));
+    const collegato = () => Date.now() - vivo < 24e3;
+    function bottoniTel() {
+      const f = finita(), c = collegato();
+      $("estrai").textContent = remoto.vinci ? "Continua" : remoto.salta ? "Salta" : f ? "Nuova partita" : "Estrai";
+      $("estrai").disabled = !c || remoto.occ && !remoto.vinci && !remoto.salta;
+      $("auto").disabled = !c || f;
+      $("ripeti").disabled = !c || !S.estratti.length || remoto.occ;
+      $("annulla").disabled = !c || !S.estratti.length || remoto.occ || autoOn;
+      $("nuovaP").disabled = !c || !S.estratti.length;
+    }
+    function barra() {
+      const tel2 = ruolo === "tel", c = tel2 && collegato();
+      document.documentElement.classList.toggle("tel", tel2);
+      $("filoBar").hidden = !tel2;
+      $("filoBar").classList.toggle("ok", !!c);
+      $("filoTxt").textContent = c ? "Collegato alla TV: voce e musica sono lì." : Filo.attivo() ? "Cerco la TV… controlla che il gioco sia aperto lì." : "Mi collego…";
+      $("bTv").textContent = tel2 ? "TV sì" : "TV";
+      if (tel2) bottoniTel();
+    }
+    function giro() {
+      if (ruolo === "tv") {
+        Filo.manda(stato());
+        schermata();
+      }
+      if (ruolo === "tel") {
+        const ora = Date.now();
+        if (!collegato() || ora - ultimoCiao > 14e3) {
+          ultimoCiao = ora;
+          Filo.manda({ t: "ciao" });
+        }
+        for (const a of [...attese]) {
+          if (a.op === "cmd" && ora - a.nata > 9e3) {
+            attese = attese.filter((x) => x !== a);
+            remoto.occ = false;
+            toast2("La TV non ha risposto: riprova.");
+          } else if (ora - a.quando > 2200 * Math.min(4, a.volte)) manda(a);
+        }
+        barra();
+      }
+    }
+    let ultimoCiao = 0, nascosto = 0;
+    const apriFilo = () => Filo.apri(codice, (m) => ruolo === "tv" ? daTelefono(m) : daTv(m), () => {
+      ruolo === "tv" ? (avvisa(), schermata()) : (Filo.manda({ t: "ciao" }), barra());
+    });
+    function tv(c) {
+      var _a2;
+      if (!Filo.possibile()) return toast2("Questo schermo non riesce a collegarsi: prova con un altro browser.");
+      if (document.querySelector("dialog[open]")) document.querySelector("dialog[open]").close();
+      ruolo = "tv";
+      codice = c || Filo.codiceNuovo();
+      let x;
+      try {
+        x = JSON.parse(localStorage.getItem(CHIAVE + "-tv"));
+      } catch {
+      }
+      S = sano2(x != null ? x : { opz: S.opz });
+      S.bozza = null;
+      ricorda();
+      document.documentElement.classList.add("tv");
+      $("tvStrato").hidden = false;
+      disegnaGiocatori2();
+      scena == null ? void 0 : scena.sistema(S.estratti);
+      (_a2 = scena == null ? void 0 : scena.misura) == null ? void 0 : _a2.call(scena);
+      dispatchEvent(new Event("resize"));
+      schermata();
+      vetrina();
+      apriFilo();
+      tieniAcceso(true);
+    }
+    function tel(c) {
+      c = Filo.pulito(c);
+      if (c.length !== 6) return toast2("Il codice ha 6 lettere: guardalo sulla TV.");
+      if (!Filo.possibile()) return toast2("Questo telefono non riesce a collegarsi: prova con Chrome o Safari.");
+      ferma2();
+      Audio3.zitto();
+      if (!ruolo) locali = S.gioc.filter((g) => g.cartelle.length || g.foto);
+      ruolo = "tel";
+      codice = c;
+      prima = true;
+      vivo = tvAvvio = tvRev = 0;
+      attese = [];
+      ombra = /* @__PURE__ */ new Map();
+      S = sano2({ opz: S.opz });
+      ombraOpz = JSON.stringify(S.opz);
+      ricorda();
+      disegnaGiocatori2();
+      scena == null ? void 0 : scena.sistema([]);
+      barra();
+      apriFilo();
+    }
+    function scollega() {
+      Filo.chiudi();
+      ruolo = "";
+      ricorda();
+      location.replace(location.href.split(/[?#]/)[0].replace(/tv\/?$/, ""));
+    }
+    $("bTv").onclick = () => {
+      if (occupato) return;
+      ferma2();
+      const t = ruolo === "tel";
+      $("tvNo").hidden = t;
+      $("tvSi").hidden = !t;
+      $("tvStato").textContent = `Codice ${codice}. ${collegato() ? "La TV risponde." : "La TV non risponde ancora."}`;
+      $("tvInd").textContent = BASE.replace(/^https?:\/\//, "") + "tv";
+      apri2($("dTv"));
+    };
+    $("tvForm").onsubmit = (e) => {
+      e.preventDefault();
+      tel($("tvC").value);
+      if (ruolo === "tel") $("dTv").close();
+    };
+    $("tvQuesto").onclick = () => {
+      $("dTv").close();
+      tv();
+    };
+    $("tvVia").onclick = scollega;
+    $("tvChiudi").onclick = () => $("dTv").close();
+    $("filoVia").onclick = () => $("bTv").onclick();
+    addEventListener("keydown", (e) => {
+      if (ruolo !== "tv" || !/^(Enter| |MediaPlayPause)$/.test(e.key) || e.repeat) return;
+      e.preventDefault();
+      const muto = !Audio3.acceso();
+      Audio3.sblocca();
+      setTimeout(schermata, 500);
+      if (muto && S.opz.voce || !S.gioc.some((g) => g.cartelle.length)) return;
+      comando(finita() && !$("dVinci").open && !occupato ? "rivincita" : "estrai");
+    }, true);
+    addEventListener("click", () => {
+      if (ruolo === "tv") setTimeout(schermata, 500);
+    }, true);
+    document.addEventListener("visibilitychange", () => {
+      if (!ruolo) return;
+      if (document.hidden) {
+        nascosto = Date.now();
+        return;
+      }
+      if (Date.now() - nascosto > 4e3 || !Filo.attivo()) apriFilo();
+    });
+    return {
+      spingi,
+      avvisa,
+      cmd,
+      vetrina,
+      bottoni: () => ruolo === "tel" ? bottoniTel() : avvisa(),
+      estrai: () => finita() && !remoto.vinci ? chiediNuova2() : cmd("estrai"),
+      avvia() {
+        if (/claude/.test(location.hostname) || typeof Filo === "undefined" || typeof qrcode === "undefined") {
+          $("bTv").hidden = true;
+          return;
+        }
+        const q = new URLSearchParams(location.search), c = Filo.pulito(q.get("c"));
+        let m;
+        try {
+          m = JSON.parse(localStorage.getItem(MEMO));
+        } catch {
+        }
+        if (m && Date.now() - m.t > 16 * 36e5) m = null;
+        if (c.length === 6) {
+          history.replaceState(null, "", location.pathname);
+          tel(c);
+        } else if (q.has("tv") || window.TOMBOLA_TV) tv((m == null ? void 0 : m.ruolo) === "tv" ? m.codice : "");
+        else if ((m == null ? void 0 : m.ruolo) === "tel") tel(m.codice);
+        else if ((m == null ? void 0 : m.ruolo) === "tv") tv(m.codice);
+        setInterval(giro, 2500);
+        setInterval(ricorda, 6e4);
+      }
+    };
+  })();
+  Audio3.alPronto(() => {
+    disegnaGiocatori2();
+  });
+  avvia2();
+  const senza3D = () => {
+    document.documentElement.classList.add("piatto");
+    $("attesa").hidden = true;
+  };
+  import("./scena.js").then((m) => m.crea($("cv"), calmo)).then((s) => {
+    scena = s;
+    $("attesa").hidden = true;
+    disegnaGiocatori2();
+    s.sistema(S.estratti);
+    s.alGuasto = () => {
+      scena = null;
+      senza3D();
+    };
+  }).catch((e) => {
+    console.warn("3D", e);
+    senza3D();
+  });
+}

@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Tombola in 3D</title>
+<meta name="description" content="Tombola in 3D: chiama i numeri, legge le cartelle dalle foto e si gioca sulla TV con il telefono.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b3121f">
+<link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png"><link rel="manifest" href="app.json">
+<script src="vecchi.js"></script>
+<style>@font-face {
+  font-family: "Bowlby One";
+  font-weight: 400;
+  font-display: swap;
+  src: url(caratteri/bowlby-one-latin-400-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Figtree";
+  font-weight: 400;
+  font-display: swap;
+  src: url(caratteri/figtree-latin-400-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Figtree";
+  font-weight: 600;
+  font-display: swap;
+  src: url(caratteri/figtree-latin-600-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Figtree";
+  font-weight: 800;
+  font-display: swap;
+  src: url(caratteri/figtree-latin-800-normal.woff2) format("woff2");
+}
+</style>
+<style>:root {
+  color-scheme: light dark;
+  --rosso:#b3121f;
+  --scuro:#8d0c17;
+  --ink:#2b080c;
+  --giallo:#ffd02e;
+  --carta:#fff;
+  --sucarta:#2b080c;
+  --fagiolo:#74270f;
+  --num:"Bowlby One","Arial Black",sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light dark;
+    --rosso:#5a0a13;
+    --scuro:#3d060c;
+    --ink:#2b080c;
+    --giallo:#ffd02e;
+    --carta:#2d060b;
+    --sucarta:#ffeceb;
+    --fagiolo:#74270f;
+    --num:"Bowlby One","Arial Black",sans-serif;
+  }
+}
+:root[data-theme=light] {
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--rosso);
+  color: #fff;
+  font:
+    16px/1.5 Figtree,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-family: var(--num);
+  font-weight: 400;
+  line-height: 1.05;
+}
+h2 {
+  font-size: clamp(24px, 4vw, 34px);
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--scuro);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+.oro {
+  background: var(--giallo);
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 3px solid var(--giallo);
+  outline-offset: 2px;
+}
+.band {
+  padding: clamp(24px, 4vw, 48px) max(16px, 4vw);
+}
+.band > * {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<style>header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px max(16px, 4vw);
+}
+header h1 {
+  font-size: clamp(25px, 8vw, 34px);
+  flex: 1;
+  min-width: max-content;
+}
+header button {
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  header {
+    gap: 6px;
+  }
+  header h1 {
+    font-size: 23px;
+  }
+  header button {
+    padding-inline: 9px;
+    font-size: 15px;
+  }
+}
+#scena {
+  position: relative;
+  height: clamp(380px, 66vh, 720px);
+  touch-action: pan-y;
+  overflow: hidden;
+}
+#scena canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+#attesa {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-weight: 600;
+}
+#chiamata {
+  position: absolute;
+  left: max(16px, 4vw);
+  bottom: 12px;
+  max-width: min(60%, 440px);
+  pointer-events: none;
+  color: #fff;
+}
+#chiamata b {
+  display: block;
+  font: 400 clamp(46px, 12.5vw, 96px)/.9 var(--num);
+  text-shadow: 0 3px 0 var(--ink);
+}
+#cTxt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  line-height: 1.25;
+  background: var(--ink);
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+#cTxt.rima {
+  background: #fff;
+  color: var(--ink);
+  padding: 6px 12px 6px 6px;
+  border-radius: 26px;
+  font-size: 15px;
+}
+#fumetto {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(92%, 620px);
+  z-index: 2;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 22px;
+  padding: 14px 22px;
+  box-shadow: 0 8px 0 #0004;
+  text-align: center;
+  font: 400 clamp(20px, 5.6vw, 34px)/1.15 var(--num);
+  pointer-events: none;
+  animation: apre .35s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+#fumetto::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -18px;
+  margin-left: -16px;
+  border: 16px solid transparent;
+  border-top: 0;
+  border-bottom: 19px solid #fff;
+}
+#fumetto .sfida {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+#fumetto .sfida .ava {
+  width: 66px;
+  height: 66px;
+  font-size: 24px;
+  margin: 0;
+}
+#fumetto .sfida .ava:last-child {
+  animation: ride .5s ease-in-out infinite;
+}
+#fumetto .sfida b {
+  all: unset;
+  font: 800 16px Figtree, sans-serif;
+}
+@keyframes ride {
+  50% {
+    transform: translateY(-6px) rotate(9deg);
+  }
+}
+.sei7 {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  margin: 18px 0 28px;
+}
+.sei7 i {
+  all: unset;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: var(--giallo);
+  font: 400 50px/92px var(--num);
+  box-shadow: inset 0 0 0 6px var(--ink);
+  animation: mani .62s ease-in-out infinite alternate;
+}
+.sei7 i + i {
+  animation-direction: alternate-reverse;
+}
+@keyframes mani {
+  from {
+    transform: translateY(-15px);
+  }
+  to {
+    transform: translateY(15px);
+  }
+}
+#fumetto p.barza {
+  font: 800 clamp(19px, 5.2vw, 28px)/1.25 Figtree, sans-serif;
+  max-width: 22em;
+}
+#fumetto b.ah {
+  width: auto;
+  height: auto;
+  border-radius: 16px;
+  left: 14px;
+  top: -22px;
+  padding: 6px 14px;
+  font: 400 17px/1.2 var(--num);
+  transform: rotate(-6deg);
+}
+#fumetto .ava {
+  margin: 0 auto 8px;
+  width: 92px;
+  height: 92px;
+  font-size: 34px;
+}
+#fumetto span:not(.ava) {
+  display: inline-block;
+  animation: parola .4s cubic-bezier(.2, 1.7, .4, 1) both;
+  animation-delay: calc(var(--i)*.13s + .1s);
+}
+#fumetto:not([hidden]) ~ #chiamata {
+  visibility: hidden;
+}
+#fumetto b {
+  position: absolute;
+  left: -6px;
+  top: -52px;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #ffd98f;
+  color: #8d0c17;
+  box-shadow: inset 0 0 0 5px #b3121f, 0 4px 0 #0004;
+  font: 400 29px/62px var(--num);
+}
+@keyframes apre {
+  from {
+    transform: translateX(-50%) scale(.3);
+  }
+}
+@keyframes parola {
+  from {
+    opacity: 0;
+    transform: translateY(16px) rotate(-8deg) scale(.6);
+  }
+}
+.ava {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--foglio);
+  color: var(--ink);
+  font: 400 15px/1 var(--num);
+  box-shadow: 0 0 0 3px #fff;
+}
+.ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  padding: 10px max(16px, 4vw);
+  background: var(--scuro);
+  max-width: none;
+}
+#dock button {
+  background: var(--rosso);
+}
+#dock .oro {
+  background: var(--giallo);
+}
+#chip {
+  font: 400 26px/54px var(--num);
+  width: 54px;
+  height: 54px;
+  text-align: center;
+  border-radius: 50%;
+  background: #ffd98f;
+  color: #8d0c17;
+  box-shadow: inset 0 0 0 4px #b3121f;
+  flex: none;
+}
+@media (max-width: 400px) {
+  #chip:not([hidden]) ~ #annulla {
+    display: none;
+  }
+}
+#estrai {
+  flex: 1;
+  font: 400 20px/1.1 var(--num);
+  min-height: 54px;
+}
+#dock button:not(#estrai) {
+  padding-inline: 10px;
+  font-size: 15px;
+}
+.piatto #scena {
+  height: auto;
+  min-height: 190px;
+}
+.piatto #scena canvas {
+  display: none;
+}
+</style>
+<header><h1>Tombola</h1><button id="bTv">TV</button><button id="bVoce" aria-pressed="true">Voce sì</button><button id="bOpz">Opzioni</button></header>
+<div id="filoBar" hidden role="status"><span id="filoTxt"></span><button id="filoVia">Cambia</button></div>
+<div id="scena"><canvas id="cv" role="img" aria-label="Tabellone della tombola e panariello con i numeri. Trascina per girare la vista."></canvas><div id="attesa">Preparo il tavolo…</div>
+<div id="fumetto" hidden></div>
+<div id="chiamata" aria-live="polite"><b id="cNum"></b><span id="cTxt">Tutto pronto: si comincia?</span></div></div>
+<div id="dock"><b id="chip" hidden></b><button id="estrai" class="oro">Estrai</button><button id="auto" aria-pressed="false">Auto</button><button id="ripeti">Ripeti</button><button id="annulla">Annulla</button></div>
+
+<style>#premi {
+  background: var(--giallo);
+  color: var(--ink);
+  padding-block: 22px;
+}
+#gara {
+  margin-bottom: 18px;
+}
+#gara h2 {
+  font-size: 22px;
+}
+#garaL {
+  list-style: none;
+  margin: 0;
+  padding: 12px 4px 6px;
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+}
+#garaL li {
+  flex: none;
+  width: 76px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.25;
+}
+#garaL .ava {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 6px;
+  font-size: 21px;
+}
+#garaL b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#garaL .salta .ava {
+  animation: salta .9s cubic-bezier(.3, 1.4, .5, 1);
+}
+@keyframes salta {
+  30% {
+    transform: translateY(-16px) rotate(-12deg) scale(1.12);
+  }
+  60% {
+    transform: translateY(0) scale(.94, 1.06);
+  }
+  80% {
+    transform: translateY(-6px) rotate(6deg);
+  }
+}
+#garaL {
+  padding-top: 20px;
+}
+#garaL .quasi .ava {
+  box-shadow: 0 0 0 5px #b3121f;
+}
+#garaL .quasi span:last-child {
+  font-weight: 800;
+  color: #b3121f;
+}
+#listaPremi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+  gap: 4px 20px;
+}
+#listaPremi div {
+  padding: 8px 0;
+  border-top: 3px solid var(--ink);
+}
+#listaPremi b {
+  display: block;
+  font: 400 19px/1.2 var(--num);
+}
+#listaPremi .corso {
+  border-top-width: 8px;
+  padding-top: 3px;
+}
+#listaPremi span,
+#listaPremi small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#listaPremi small {
+  font-size: 14px;
+  margin-top: 2px;
+}
+</style>
+<section id="premi" class="band" aria-label="Premi"><div id="gara" hidden><h2 id="garaT"></h2><ul id="garaL"></ul></div><div id="listaPremi"></div><div id="vetrina"></div></section>
+
+<style>#nuovo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px auto 8px;
+}
+#nuovo #nome {
+  flex: 1;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+#nome::placeholder {
+  color: #7d5a5d;
+}
+.avaB {
+  position: relative;
+  cursor: pointer;
+  flex: none;
+}
+.avaB input {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+.avaB:focus-within {
+  outline: 3px solid var(--giallo);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.avaB .ava {
+  width: 58px;
+  height: 58px;
+  font-size: 22px;
+}
+.avaB::after {
+  content: "+";
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--giallo);
+  color: var(--ink);
+  font: 800 17px/21px Figtree, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+#visoP {
+  font: 600 14px/1 Figtree, sans-serif;
+}
+#nuovo .riga1 {
+  display: flex;
+  gap: 14px;
+  flex: 1 1 100%;
+  align-items: center;
+}
+.foto {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--scuro);
+}
+.foto.oro {
+  background: var(--giallo);
+}
+#nuovo .grande {
+  flex: 1 1 100%;
+  min-height: 58px;
+  color: var(--ink);
+  font: 400 19px/1.1 var(--num);
+}
+#edChi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -4px;
+}
+#edChi button {
+  padding: 6px 12px;
+}
+#edChi button[aria-pressed=true] {
+  background: var(--giallo) !important;
+  color: var(--ink);
+}
+.foto input {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+.foto:focus-within {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+#lettura {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ink);
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin-top: 12px;
+}
+#lettura span {
+  flex: 1;
+}
+#gioc {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+  gap: 26px 24px;
+  margin-top: 22px;
+  align-items: start;
+}
+.testaG {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.testaG > div {
+  flex: 1;
+}
+.testaG .stato {
+  display: block;
+}
+.testaG h3 {
+  font-size: 21px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.stato {
+  font-weight: 600;
+  color: var(--giallo);
+}
+.cartelle {
+  display: grid;
+  gap: 12px;
+  margin: 8px 0;
+  perspective: 900px;
+}
+.cartella {
+  position: relative;
+  background: var(--foglio);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 7px;
+  transform: rotateX(7deg);
+  transform-origin: 50% 100%;
+  box-shadow: 0 5px 0 #0004, 0 12px 14px #0005;
+}
+@supports (color:color-mix(in srgb, red 50%, blue)) {
+  .cartella {
+    position: relative;
+    background: var(--foglio);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 7px;
+    transform: rotateX(7deg);
+    transform-origin: 50% 100%;
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--foglio) 70%, #000), 0 12px 14px #0005;
+  }
+}
+.gr {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 2px;
+}
+.gr i {
+  font: 400 clamp(14px, 4.1vw, 18px)/1 var(--num);
+  aspect-ratio: 1/1.08;
+  display: grid;
+  place-items: center;
+  background: #ffffffb8;
+  border-radius: 3px;
+  position: relative;
+  font-style: normal;
+}
+.gr i.v {
+  background: var(--foglio);
+}
+@supports (color:color-mix(in srgb, red 50%, blue)) {
+  .gr i.v {
+    background: color-mix(in srgb, var(--foglio) 82%, #6b2a30);
+  }
+}
+.gr i.si {
+  color: #fff;
+  z-index: 0;
+}
+.gr i.si::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 7%;
+  right: 3%;
+  bottom: 7%;
+  left: 3%;
+  background:
+    radial-gradient(
+      circle at 35% 25%,
+      #b4552f,
+      var(--fagiolo) 60%);
+  border-radius: 58% 42% 52% 48%/52% 60% 40% 48%;
+  transform: rotate(-14deg);
+  box-shadow: 0 2px 2px #0005;
+}
+.gr i.ora::before {
+  animation: cade .45s cubic-bezier(.3, 1.5, .6, 1);
+}
+@keyframes cade {
+  from {
+    transform: translateY(-60px) scale(2.2) rotate(60deg);
+    opacity: 0;
+  }
+}
+.gr i.vinta {
+  background: var(--giallo);
+}
+.piede {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  padding-top: 3px;
+}
+.piede button {
+  min-height: 44px;
+  margin: -6px -4px -8px 0;
+  padding: 4px 8px;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+}
+details summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: underline;
+}
+.azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#vuoto {
+  margin-top: 18px;
+  max-width: 56ch;
+}
+#vuoto button {
+  margin-top: 12px;
+}
+</style>
+<section id="partecipanti" class="band"><h2>Chi gioca</h2>
+<form id="nuovo" autocomplete="off"><div class="riga1"><label class="avaB"><span class="ava" id="visoP" style="--foglio:#ffc9d2">Foto</span><input type="file" id="fViso" accept="image/*" aria-label="Foto del giocatore"></label><input id="nome" maxlength="30" placeholder="Nome del giocatore" aria-label="Nome del giocatore"><button class="oro">Aggiungi</button></div><label class="foto oro grande">Fotografa le cartelle<input type="file" id="fFoto" accept="image/*" multiple></label><button type="button" id="bMano">Scrivi i numeri</button><button type="button" id="bCaso">Cartella a caso</button></form>
+<p>Tocca il cerchio per la foto del giocatore, scrivi il nome e premi Aggiungi. Poi premi «Fotografa le cartelle» e fai una foto sola con tutte le sue: le divido, leggo i numeri e li metto in gioco, senza consumare crediti.</p>
+<div id="lettura" hidden role="status"><span id="lTxt"></span><button id="lStop">Ferma</button></div>
+<div id="vuoto"><p>Ancora nessun partecipante. Per la foto: cartelle distese una accanto all'altra, luce buona, tutte intere nell'inquadratura e senza fagioli sopra.</p><button id="bTutti" class="oro" hidden></button> <button id="bProva">Prova con 3 partecipanti finti</button></div>
+<div id="gioc"></div></section>
+
+<style>#tab {
+  background: var(--carta);
+  color: var(--sucarta);
+}
+#griglia {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) 4px repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 16px;
+  max-width: 640px;
+  margin-inline: 0;
+}
+#griglia i {
+  font: 400 clamp(13px, 3.6vw, 21px)/1 var(--num);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font-style: normal;
+  background: rgba(128, 96, 98, 0.17);
+  color: rgba(128, 96, 98, 0.70);
+}
+@supports (color:color-mix(in srgb, red 50%, blue)) {
+  #griglia i {
+    font: 400 clamp(13px, 3.6vw, 21px)/1 var(--num);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 4px;
+    font-style: normal;
+    background: color-mix(in srgb, var(--sucarta) 9%, transparent);
+    color: color-mix(in srgb, var(--sucarta) 62%, transparent);
+  }
+}
+#griglia i.si {
+  background: var(--rosso);
+  color: #fff;
+}
+#griglia i.ult {
+  background: var(--giallo);
+  color: var(--ink);
+}
+#griglia i:nth-child(10n+6) {
+  grid-column-start: 7;
+}
+#due {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 28px;
+}
+#ordine {
+  font-size: 18px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+#ordine b {
+  font-weight: 800;
+}
+#nuovaP {
+  background: var(--rosso);
+}
+</style>
+<section id="tab" class="band"><div id="due"><div><h2>Tabellone</h2><div id="griglia"></div></div><div><h2 id="quanti">Numeri usciti</h2><p id="ordine"></p><button id="nuovaP">Nuova partita</button></div></div></section>
+
+<style>dialog {
+  border: 0;
+  border-radius: 14px;
+  padding: 0;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  background: var(--carta);
+  color: var(--sucarta);
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #1c0306c9;
+}
+.dc {
+  padding: 20px;
+}
+.dc h2 {
+  margin-bottom: 10px;
+}
+.dc button:not(.oro, .nudo) {
+  background: var(--rosso);
+}
+.nudo {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+}
+.fine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  background: var(--carta);
+  padding: 12px 20px;
+  border-top: 1px solid rgba(128, 96, 98, 0.28);
+}
+@supports (color:color-mix(in srgb, red 50%, blue)) {
+  .fine {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: sticky;
+    bottom: 0;
+    background: var(--carta);
+    padding: 12px 20px;
+    border-top: 1px solid color-mix(in srgb, var(--sucarta) 20%, transparent);
+  }
+}
+.fine .oro {
+  flex: 1;
+}
+#foto {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin-block: 10px;
+}
+#foto img {
+  height: 190px;
+  max-width: none;
+  border-radius: 8px;
+  flex: none;
+}
+.ed {
+  border-top: 2px solid var(--rosso);
+  padding: 14px 0;
+}
+.ed .riga {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.ed input {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 8px;
+  border: 2px solid rgba(128, 96, 98, 0.43);
+  background: transparent;
+  color: inherit;
+}
+@supports (color:color-mix(in srgb, red 50%, blue)) {
+  .ed input {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 8px;
+    border: 2px solid color-mix(in srgb, var(--sucarta) 35%, transparent);
+    background: transparent;
+    color: inherit;
+  }
+}
+.ed .riga input {
+  text-align: center;
+  font: 400 19px var(--num);
+  padding: 0;
+}
+.ed h3 {
+  font-size: 19px;
+}
+.rit {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  margin: 8px 0;
+  background: #0002;
+}
+#edDi {
+  display: block;
+  font-weight: 600;
+  margin: 12px 0;
+}
+#edDi input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  border-radius: 8px;
+  border: 2px solid rgba(128, 96, 98, 0.43);
+  background: transparent;
+  color: inherit;
+}
+@supports (color:color-mix(in srgb, red 50%, blue)) {
+  #edDi input {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 4px;
+    border-radius: 8px;
+    border: 2px solid color-mix(in srgb, var(--sucarta) 35%, transparent);
+    background: transparent;
+    color: inherit;
+  }
+}
+#edDi .enome {
+  padding: 6px 12px;
+  font-weight: 600;
+}
+.ed input.err {
+  border-color: #e02436;
+  background: #e0243626;
+}
+.ed input.dub {
+  border-color: #d99a00;
+  background: #ffd02e40;
+}
+.ed p {
+  margin-top: 8px;
+  font-weight: 600;
+}
+.opz label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  border-top: 1px solid rgba(128, 96, 98, 0.28);
+}
+@supports (color:color-mix(in srgb, red 50%, blue)) {
+  .opz label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    border-top: 1px solid color-mix(in srgb, var(--sucarta) 20%, transparent);
+  }
+}
+.opz label:has(.due) {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 10px 0;
+}
+.opz .due {
+  width: 100%;
+}
+.opz .due select {
+  flex: 1 !important;
+  width: auto !important;
+}
+.opz .spiega {
+  font-size: 14px;
+  margin: -4px 0 10px;
+  opacity: .85;
+}
+.opz input[type=checkbox] {
+  width: 26px;
+  height: 26px;
+  accent-color: #b3121f;
+  flex: none;
+}
+.due {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+#rCv {
+  display: block;
+  width: min(100%, 300px);
+  margin: 12px auto;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
+  background: #0003;
+}
+#rZoom {
+  width: 100%;
+  height: 44px;
+  accent-color: #b3121f;
+}
+.opz select,
+.opz input[type=number] {
+  min-height: 44px;
+  width: 132px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 2px solid rgba(128, 96, 98, 0.43);
+  background: var(--carta);
+  color: inherit;
+  flex: none;
+}
+@supports (color:color-mix(in srgb, red 50%, blue)) {
+  .opz select,
+  .opz input[type=number] {
+    min-height: 44px;
+    width: 132px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 2px solid color-mix(in srgb, var(--sucarta) 35%, transparent);
+    background: var(--carta);
+    color: inherit;
+    flex: none;
+  }
+}
+#dVinci {
+  background: var(--giallo);
+  color: var(--ink);
+  text-align: center;
+  overflow-x: hidden;
+}
+#dVinci h2 {
+  font-size: clamp(44px, 13vw, 80px);
+}
+#dVinci .fine {
+  background: var(--giallo);
+}
+#dVinci .chi {
+  font-size: 26px;
+  font-weight: 800;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+#vLista {
+  perspective: 900px;
+}
+.moneta {
+  perspective: 600px;
+  margin-top: 14px;
+}
+.moneta .ava {
+  width: 132px;
+  height: 132px;
+  margin: auto;
+  font-size: 48px;
+  box-shadow: 0 0 0 7px #fff, 0 0 0 12px var(--rosso);
+  animation: moneta 1.5s cubic-bezier(.2, .8, .3, 1) both;
+}
+@keyframes moneta {
+  from {
+    transform: rotateY(1080deg) scale(.2);
+  }
+  to {
+    transform: none;
+  }
+}
+#dVinci {
+  --b:.46875s;
+  isolation: isolate;
+}
+#dVinci .dc {
+  position: relative;
+  overflow: hidden;
+}
+#dVinci .dc::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 250px;
+  width: 1300px;
+  height: 1300px;
+  margin: -650px;
+  background:
+    repeating-conic-gradient(
+      #ffe27a 0,
+      #ffe27a 9deg,
+      #ffd02e 9deg,
+      #ffd02e 18deg,
+      #ffc2cc 18deg,
+      #ffc2cc 27deg,
+      #ffd02e 27deg,
+      #ffd02e 36deg);
+  animation: raggi 15s linear infinite;
+}
+@keyframes raggi {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.moneta {
+  animation: balla calc(var(--b)*2) 1.5s ease-in-out infinite;
+}
+@keyframes balla {
+  0%, 50%, 100% {
+    transform: translateY(0) scale(1.07, .93);
+  }
+  25% {
+    transform: translateY(-20px) rotate(-11deg) scale(.96, 1.05);
+  }
+  75% {
+    transform: translateY(-20px) rotate(11deg) scale(.96, 1.05);
+  }
+}
+#vTit {
+  animation: pulsa var(--b) ease-out infinite;
+}
+@keyframes pulsa {
+  from {
+    transform: scale(1.08);
+  }
+}
+#vPista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 12px;
+  margin: 18px 0 6px;
+}
+#vPista span {
+  animation: saltella calc(var(--b)*2) calc(var(--d)*var(--b)/-2) ease-in-out infinite;
+}
+#vPista .ava {
+  width: 46px;
+  height: 46px;
+  animation: none;
+}
+@keyframes saltella {
+  0%, 100% {
+    transform: rotate(-13deg);
+  }
+  25% {
+    transform: translateY(-15px);
+  }
+  50% {
+    transform: rotate(13deg);
+  }
+  75% {
+    transform: translateY(-15px);
+  }
+}
+#vRima {
+  font-size: 20px;
+  font-weight: 800;
+  margin-top: 6px;
+}
+#dVinci .cartella {
+  margin: 10px auto;
+  max-width: 400px;
+  animation: gira .9s cubic-bezier(.2, 1.2, .4, 1) both;
+  text-align: left;
+}
+@keyframes gira {
+  from {
+    transform: rotateY(200deg) scale(.4);
+  }
+  to {
+    transform: rotateX(7deg);
+  }
+}
+#dVinci .fine .oro {
+  background: var(--rosso);
+  color: #fff;
+}
+#dNuova .fine button {
+  flex: 1 1 100%;
+}
+#dVinci .nudo {
+  color: var(--ink);
+}
+#filoBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px max(16px, 4vw);
+  background: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+}
+#filoBar span {
+  flex: 1;
+}
+#filoBar::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff9d2e;
+  flex: none;
+}
+#filoBar.ok::before {
+  background: #5fd35f;
+}
+#filoBar button {
+  min-height: 36px;
+  padding: 4px 12px;
+}
+.tel #bVoce {
+  display: none;
+}
+#dTv ol {
+  padding-left: 22px;
+  margin: 12px 0;
+}
+#dTv li {
+  margin: 8px 0;
+}
+#tvForm {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+#tvC {
+  flex: 1;
+  min-height: 52px;
+  text-align: center;
+  font: 400 24px var(--num);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  border-radius: 10px;
+  border: 2px solid rgba(128, 96, 98, 0.43);
+  background: transparent;
+}
+@supports (color:color-mix(in srgb, red 50%, blue)) {
+  #tvC {
+    flex: 1;
+    min-height: 52px;
+    text-align: center;
+    font: 400 24px var(--num);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    border-radius: 10px;
+    border: 2px solid color-mix(in srgb, var(--sucarta) 35%, transparent);
+    background: transparent;
+  }
+}
+#tvC::placeholder {
+  font: 600 17px Figtree, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#tvSi p {
+  margin-bottom: 12px;
+}
+#vetrina {
+  display: none;
+}
+.tv {
+  overflow: hidden;
+}
+.tv body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  height: 100vh;
+  overflow: hidden;
+  font-size: clamp(15px, 1.25vw, 30px);
+}
+.tv body > *,
+.tv body > #dock {
+  display: none;
+}
+.tv body > #scena {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  height: 100vh;
+}
+.tv body > #premi {
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  grid-row: 1;
+  height: 100vh;
+  padding: 2vh 1.6vw;
+  overflow: hidden;
+}
+.tv body > #tvStrato:not([hidden]) {
+  display: block;
+}
+.tv body > #toast:not([hidden]) {
+  display: block;
+  font-size: 1.5vw;
+  bottom: 3vh;
+}
+.tv body > dialog[open] {
+  display: block;
+}
+.tv #premi > * {
+  margin: 0;
+  max-width: none;
+  width: 100%;
+}
+.tv #gara {
+  flex: none;
+  margin-bottom: 1.4vh;
+}
+.tv #gara h2 {
+  font-size: 1.75vw;
+}
+.tv #garaL {
+  gap: 1vw;
+  padding: 1.8vh .4vw .4vh;
+  overflow: hidden;
+}
+.tv #garaL li {
+  width: 5.2vw;
+  font-size: 1vw;
+}
+.tv #garaL .ava {
+  width: 4vw;
+  height: 4vw;
+  font-size: 1.5vw;
+}
+.tv #listaPremi {
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4vh 1vw;
+}
+.tv #listaPremi div {
+  padding: .5vh 0;
+}
+.tv #listaPremi b {
+  font-size: 1.25vw;
+}
+.tv #listaPremi span,
+.tv #listaPremi small {
+  font-size: .98vw;
+  line-height: 1.25;
+}
+.tv #vetrina {
+  display: block;
+  flex: 1;
+  margin-top: 1.6vh;
+  overflow: hidden;
+}
+.tv #vetrina .testaG {
+  margin: 0 0 1vh;
+  gap: 1vw;
+}
+.tv #vetrina .testaG h3 {
+  font: 400 1.8vw/1.1 var(--num);
+}
+.tv #vetrina .testaG span:last-child {
+  font-weight: 600;
+  font-size: 1.05vw;
+  margin-left: auto;
+}
+.tv #vetrina .testaG .ava {
+  width: 4.2vw;
+  height: 4.2vw;
+  font-size: 1.6vw;
+}
+.tv #vetrina .cartelle {
+  gap: 1.2vh;
+  margin: 0;
+  padding: 0 .3vw 1vh;
+}
+.tv #vetrina .n4,
+.tv #vetrina .n5,
+.tv #vetrina .n6 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4vh 1vw;
+}
+.tv #vetrina .gr i {
+  font-size: 1.45vw;
+}
+.tv #vetrina .n3 .gr i {
+  font-size: 1.15vw;
+}
+.tv #vetrina .n4 .gr i,
+.tv #vetrina .n5 .gr i,
+.tv #vetrina .n6 .gr i {
+  font-size: .86vw;
+}
+.tv #vetrina .cartella {
+  padding: .4vw;
+}
+.tv #vetrina .n1 .cartella,
+.tv #vetrina .n2 .cartella {
+  width: min(100%, 56vh);
+}
+.tv #vetrina .n3 .cartella {
+  width: min(100%, 43vh);
+}
+.tv .vuota {
+  font-size: 1.4vw;
+  font-weight: 600;
+}
+.tv #chiamata {
+  left: 2vw;
+  bottom: 4vh;
+  max-width: 48%;
+}
+.tv #chiamata b {
+  font-size: 9vw;
+}
+.tv #cTxt {
+  font-size: 1.7vw !important;
+  border-radius: 1vw;
+}
+.tv #fumetto {
+  font-size: 2.9vw;
+  max-width: 80%;
+  padding: 2.4vh 2.4vw;
+}
+.tv #fumetto p.barza {
+  font-size: 2.4vw;
+}
+.tv #fumetto b:not(.sfida b):not(.ah) {
+  width: 5.4vw;
+  height: 5.4vw;
+  top: -4.6vw;
+  font-size: 2.5vw;
+  line-height: 5.4vw;
+}
+.tv #fumetto .ava {
+  width: 8vw;
+  height: 8vw;
+  font-size: 3vw;
+}
+.tv dialog {
+  width: min(62vw, 1300px);
+  max-height: 94vh;
+}
+.tv #dVinci .chi {
+  font-size: 2.6vw;
+}
+.tv #dVinci h2 {
+  font-size: 6vw;
+}
+.tv #vSub,
+.tv #vRima {
+  font-size: 1.6vw;
+}
+.tv #dVinci .cartella {
+  max-width: 34vw;
+}
+.tv #dVinci .gr i {
+  font-size: 1.7vw;
+}
+.tv .fine {
+  display: none;
+}
+.tv #vLista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1vh 2vw;
+}
+.tv #vLista .vinc {
+  flex: 0 1 auto;
+  width: 34vw;
+}
+.tv #vLista.v2 .vinc {
+  width: 27vw;
+}
+.tv #vLista.v3 .vinc {
+  width: 17.6vw;
+}
+.tv #vLista.v4 .vinc {
+  width: 13vw;
+}
+.tv #dVinci .v2 .gr i {
+  font-size: 1.35vw;
+}
+.tv #dVinci .v3 .gr i {
+  font-size: .85vw;
+}
+.tv #dVinci .v4 .gr i {
+  font-size: .6vw;
+}
+.tv #dVinci .v3 .chi,
+.tv #dVinci .v4 .chi {
+  font-size: 1.7vw;
+}
+.tv #dVinci .v3 .moneta .ava,
+.tv #dVinci .v4 .moneta .ava {
+  width: 7vw;
+  height: 7vw;
+  font-size: 2.8vw;
+}
+.tv .moneta .ava {
+  width: 10vw;
+  height: 10vw;
+  font-size: 4vw;
+}
+#tvStrato {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+#tvInv {
+  position: absolute;
+  left: 3vw;
+  right: 41vw;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2.4vw;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 1.6vw;
+  padding: 2.2vw;
+  box-shadow: 0 1vw 0 #0004;
+}
+#tvInv h2 {
+  font-size: 3vw;
+}
+#tvInv p {
+  font-size: 1.45vw;
+  line-height: 1.35;
+  margin-top: 1vh;
+}
+#tvInv .cod {
+  font: 400 3.6vw/1 var(--num);
+  color: #b3121f;
+  letter-spacing: .06em;
+  margin: 2vh 0;
+}
+#tvInv #tvTel {
+  font-weight: 800;
+}
+.qr {
+  background: #fff;
+  border-radius: .8vw;
+  overflow: hidden;
+}
+.qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#tvInv .qr {
+  flex: none;
+  width: 21vw;
+}
+#tvAng {
+  position: absolute;
+  left: 1vw;
+  top: 1.6vh;
+  display: flex;
+  align-items: center;
+  gap: .8vw;
+  background: #fff;
+  color: var(--ink);
+  padding: .4vw .9vw .4vw .4vw;
+  border-radius: .9vw;
+  line-height: 1.2;
+}
+#tvAng .qr {
+  width: 6.6vw;
+}
+#tvAng b {
+  display: block;
+  font: 400 1.4vw/1.2 var(--num);
+}
+#tvAng span {
+  font-size: 1vw;
+  font-weight: 600;
+}
+#tvOk {
+  position: absolute;
+  left: 3vw;
+  right: 41vw;
+  bottom: 4vh;
+  margin: 0;
+  text-align: center;
+  background: var(--giallo);
+  color: var(--ink);
+  font: 400 2vw/1.2 var(--num);
+  padding: 1.4vh 1vw;
+  border-radius: 1vw;
+  animation: pulsa 1.4s ease-in-out infinite;
+}
+@supports not (aspect-ratio:1) {
+  .gr i,
+  #griglia i {
+    padding: 24% 0;
+  }
+  #tvInv .qr,
+  #tvAng .qr {
+    margin-right: 1.6vw;
+  }
+  .testaG .ava {
+    margin-right: 12px;
+  }
+}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  z-index: 20;
+}
+</style>
+<dialog id="dEd" aria-labelledby="edTit"><div class="dc"><h2 id="edTit">Controlla i numeri</h2><p id="edSub"></p><div id="foto"></div><label id="edDi">Di chi sono<input id="edNome" class="enome" maxlength="30" placeholder="Nome del giocatore"></label><div id="edChi" role="group" aria-label="Scegli il giocatore"></div><div id="edLista"></div><button id="edPiu" type="button">Altra cartella</button></div><div class="fine"><button id="edOk" class="oro">Metti in gioco</button><button id="edNo" class="nudo">Annulla</button></div></dialog>
+<dialog id="dVinci" aria-labelledby="vTit"><div class="dc"><h2 id="vTit"></h2><p id="vSub"></p><p id="vRima"></p><div id="vPista" hidden aria-hidden="true"></div><div id="vLista"></div></div><div class="fine"><button id="vOk" class="oro">Continua</button><button id="vNuova" class="oro" hidden>Gioca un'altra partita</button></div></dialog>
+<dialog id="dOpz" aria-labelledby="oTit"><div class="dc opz"><h2 id="oTit">Opzioni</h2>
+<label>Estrazione automatica ogni<select id="oSec"><option value="5">5 secondi</option><option value="7">7 secondi</option><option value="10">10 secondi</option><option value="15">15 secondi</option></select></label>
+<label>Quanto parla<select id="oParla"><option value="tanto">Tanto</option><option value="poco">Poco</option><option value="numeri">Solo numeri</option></select></label>
+<p class="spiega">«Poco» dice i numeri e chi vince. «Solo numeri» dice i numeri e basta.</p>
+<label>Commentatore<span class="due"><select id="oTono"><option value="uomo">Lo zio del bar</option><option value="donna">Nonna ternana</option></select><button type="button" id="oSenti">Senti</button></span></label>
+<label>Battute su chi ha il numero<input type="checkbox" id="oRim"></label>
+<label>Presenta i giocatori all'inizio<input type="checkbox" id="oPres"></label>
+<label>Sfottò fra i giocatori<input type="checkbox" id="oSfo"></label>
+<label>Barzellette cortissime<input type="checkbox" id="oRide"></label>
+<label>Musica dance per chi vince<input type="checkbox" id="oMus"></label>
+<label>Suoni del panariello e delle vincite<input type="checkbox" id="oSuo"></label>
+<label>Tombolino: premio anche alla seconda cartella piena<input type="checkbox" id="oTino"></label>
+<label>Prezzo di una cartella in euro (0 = senza premi)<input type="number" id="oPre" min="0" max="100" step="0.1" inputmode="decimal"></label><button type="button" id="oFull" hidden>Schermo intero, per la TV</button></div><div class="fine"><button id="oOk" class="oro">Fatto</button></div></dialog>
+<dialog id="dRit" aria-labelledby="rTit"><div class="dc"><h2 id="rTit">Centra il viso</h2><p>Trascina la foto e usa la barra per ingrandire.</p><canvas id="rCv" width="448" height="448"></canvas><input type="range" id="rZoom" min="1" max="5" step="0.01" value="1" aria-label="Ingrandisci"></div><div class="fine"><button id="rOk" class="oro">Usa questa foto</button><button id="rNo" class="nudo">Annulla</button></div></dialog>
+<dialog id="dNuova" aria-labelledby="nTit"><div class="dc"><h2 id="nTit">Si rigioca?</h2><p id="nTxt"></p></div><div class="fine"><button id="nRiv" class="oro">Rivincita, stesse cartelle</button><button id="nNuove" class="oro">Cambiamo cartelle</button><button id="nNo" class="nudo">Chiudi</button></div></dialog>
+<dialog id="dTv" aria-labelledby="tvTit"><div class="dc"><h2 id="tvTit">Gioca sulla TV</h2><div id="tvNo"><p>La TV mostra il tabellone e parla. Col telefono fai le foto e premi Estrai.</p><ol><li>Sul browser della TV apri <b id="tvInd"></b></li><li>Inquadra il codice della TV con la fotocamera del telefono, oppure scrivi qui le 6 lettere.</li></ol><form id="tvForm"><input id="tvC" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codice" aria-label="Codice della TV"><button class="oro">Collega</button></form><button id="tvQuesto" type="button">Questo schermo è la TV</button></div><div id="tvSi" hidden><p id="tvStato"></p><button id="tvVia" type="button">Scollega dalla TV</button></div></div><div class="fine"><button id="tvChiudi" class="nudo">Chiudi</button></div></dialog>
+<div id="tvStrato" hidden><div id="tvInv"><div class="qr" id="tvQr"></div><div><h2>Prendi il telefono</h2><p>Apri la fotocamera e inquadra il codice.<br>Dal telefono metti i giocatori e fotografi le cartelle.</p><p class="cod" id="tvCod"></p><p id="tvTel"></p></div></div><div id="tvAng" hidden><div class="qr" id="tvQr2"></div><div><b id="tvCod2"></b><span id="tvTel2"></span></div></div><p id="tvOk" hidden>Premi OK per accendere la voce</p></div>
+<dialog id="dSi" aria-labelledby="sTit"><div class="dc"><h2 id="sTit"></h2><p id="sTxt"></p></div><div class="fine"><button id="sOk" class="oro"></button><button id="sNo" class="nudo">No, torna indietro</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="regole.js"></script>
+<script src="qr.js"></script>
+<script src="filo.js"></script>
+<script src="gioco.js"></script>
+</body>
+</html>
