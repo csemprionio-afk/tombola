@@ -194,7 +194,7 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
     const t = tardi2(), q = quasi2();
     if (t.length || q.length) {
       zitto = 0;
-      return q.length ? q : Regole.caso(2) ? t : [t[0], () => attendi(1700), viaPrimoPiano2];
+      return q.length ? q : tardiDetti < 2 && Regole.caso(2) ? (tardiDetti++, t) : [t[0], () => attendi(1700), viaPrimoPiano2];
     }
     if (n === 67) {
       zitto = 0;
@@ -286,6 +286,7 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
     S.rima = null;
     detti = {};
     avvisi.clear();
+    tardiDetti = 0;
     daRidere = zitto = 0;
     ultimoTipo = "";
     viaPrimoPiano2();
@@ -811,6 +812,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     } else if (autoOn) ferma2();
   }
   let daRidere = 0, zitto = 0, ultimoTipo = "";
+  let tardiDetti = 0;
   const mischiaPesi = (l) => l.map((x) => [x, -Math.log((Regole.caso(9999) + 1) / 1e4) / x[1]]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
   async function annuncia(nuove) {
     const w = nuove.at(-1), P = Regole.premi(S.opz.tino), p = P.find((x) => x.id === w.premio), chi = nomiDi(w), M = montepremi(), fine = finita();
@@ -1883,6 +1885,21 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
           ombraOpz = JSON.stringify(x.opz);
         }
       }
+      const vecchi = new Map(S.gioc.map((g) => [g.id, g]));
+      x.gioc = x.gioc.map((n) => {
+        const o = vecchi.get(n.id);
+        if (!o) return n;
+        const vc = new Map(o.cartelle.map((c) => [c.id, c]));
+        o.nome = n.nome;
+        o.foto = n.foto;
+        o.cartelle = n.cartelle.map((c) => {
+          const k2 = vc.get(c.id);
+          if (!k2) return c;
+          k2.righe = c.righe;
+          return k2;
+        });
+        return o;
+      });
       applico = true;
       const seq = S.seq;
       S.gioc = x.gioc;
