@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b3121f">
 <link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png"><link rel="manifest" href="app.json">
-<script src="vecchi.js?v=6ab86bf8"></script>
+<script src="vecchi.js?v=1f2eb05f"></script>
 <style>@font-face {
   font-family: "Bowlby One";
   font-weight: 400;
@@ -180,7 +180,50 @@ header button {
   height: 100%;
   cursor: grab;
 }
+#scena {
+  background: #1b1442;
+}
+#scena #cielo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  cursor: default;
+  pointer-events: none;
+}
+#scena #cv {
+  position: relative;
+  transition: opacity .9s;
+}
+#scena.apre #cv {
+  opacity: 0;
+}
+.apertura #tvStrato,
+#scena.apre > #chiamata,
+#scena.apre > #attesa {
+  visibility: hidden;
+}
+#auguri {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  transform: translateX(-50%);
+  z-index: 3;
+  white-space: nowrap;
+  pointer-events: none;
+  font: 400 clamp(38px, 12vw, 92px)/1.1 var(--num);
+  color: #ffd02e;
+  text-shadow: 0 4px 0 #2b080c, 0 0 30px #2b080c;
+  animation: augura .7s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+@keyframes augura {
+  from {
+    transform: translateX(-50%) scale(.2);
+  }
+}
 #attesa {
+  color: #fff;
   position: absolute;
   top: 0;
   right: 0;
@@ -201,8 +244,13 @@ header button {
 }
 #chiamata b {
   display: block;
-  font: 400 clamp(46px, 12.5vw, 96px)/.9 var(--num);
+  font: 400 clamp(68px, 20vw, 132px)/.88 var(--num);
   text-shadow: 0 3px 0 var(--ink);
+}
+@media (max-width: 360px) {
+  #chiamata b {
+    font-size: 50px;
+  }
 }
 #cTxt {
   display: inline-flex;
@@ -333,14 +381,14 @@ header button {
 #fumetto b {
   position: absolute;
   left: -6px;
-  top: -52px;
-  width: 62px;
-  height: 62px;
+  top: -76px;
+  width: 92px;
+  height: 92px;
   border-radius: 50%;
   background: #ffd98f;
   color: #8d0c17;
   box-shadow: inset 0 0 0 5px #b3121f, 0 4px 0 #0004;
-  font: 400 29px/62px var(--num);
+  font: 400 47px/92px var(--num);
 }
 @keyframes apre {
   from {
@@ -389,7 +437,7 @@ header button {
   background: var(--giallo);
 }
 #chip {
-  font: 400 26px/54px var(--num);
+  font: 400 30px/54px var(--num);
   width: 54px;
   height: 54px;
   text-align: center;
@@ -417,13 +465,14 @@ header button {
   height: auto;
   min-height: 190px;
 }
-.piatto #scena canvas {
+.piatto #scena #cv {
   display: none;
 }
 </style>
 <header><h1>Tombola</h1><button id="bTv">TV</button><button id="bVoce" aria-pressed="true">Voce sì</button><button id="bOpz">Opzioni</button></header>
 <div id="filoBar" hidden role="status"><span id="filoTxt"></span><button id="filoVia">Cambia</button></div>
-<div id="scena"><canvas id="cv" role="img" aria-label="Tabellone della tombola e panariello con i numeri. Trascina per girare la vista."></canvas><div id="attesa">Preparo il tavolo…</div>
+<div id="scena"><canvas id="cielo" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="Tabellone della tombola e panariello con i numeri. Trascina per girare la vista."></canvas><div id="attesa">Preparo il tavolo…</div>
+<div id="auguri" role="status" hidden></div>
 <div id="fumetto" hidden></div>
 <div id="chiamata" aria-live="polite"><b id="cNum"></b><span id="cTxt">Tutto pronto: si comincia?</span></div></div>
 <div id="dock"><b id="chip" hidden></b><button id="estrai" class="oro">Estrai</button><button id="auto" aria-pressed="false">Auto</button><button id="ripeti">Ripeti</button><button id="annulla">Annulla</button></div>
@@ -711,7 +760,7 @@ header button {
   gap: 2px;
 }
 .gr i {
-  font: 400 clamp(14px, 4.1vw, 18px)/1 var(--num);
+  font: 400 clamp(15px, 4.9vw, 23px)/1 var(--num);
   aspect-ratio: 1/1.08;
   display: grid;
   place-items: center;
@@ -818,7 +867,7 @@ details summary {
   margin-inline: 0;
 }
 #griglia i {
-  font: 400 clamp(13px, 3.6vw, 21px)/1 var(--num);
+  font: 400 clamp(16px, 5.1vw, 34px)/1 var(--num);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -829,7 +878,7 @@ details summary {
 }
 @supports (color:color-mix(in srgb, red 50%, blue)) {
   #griglia i {
-    font: 400 clamp(13px, 3.6vw, 21px)/1 var(--num);
+    font: 400 clamp(16px, 5.1vw, 34px)/1 var(--num);
     aspect-ratio: 1;
     display: grid;
     place-items: center;
@@ -1454,15 +1503,15 @@ dialog::backdrop {
   gap: 1.4vh 1vw;
 }
 .tv #vetrina .gr i {
-  font-size: 1.45vw;
+  font-size: 1.9vw;
 }
 .tv #vetrina .n3 .gr i {
-  font-size: 1.15vw;
+  font-size: 1.45vw;
 }
 .tv #vetrina .n4 .gr i,
 .tv #vetrina .n5 .gr i,
 .tv #vetrina .n6 .gr i {
-  font-size: .86vw;
+  font-size: 1vw;
 }
 .tv #vetrina .cartella {
   padding: .4vw;
@@ -1479,16 +1528,23 @@ dialog::backdrop {
   font-weight: 600;
 }
 .tv #chiamata {
-  left: 2vw;
-  bottom: 4vh;
-  max-width: 48%;
+  left: 1.4vw;
+  bottom: 2.2vh;
+  max-width: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 1vw;
 }
 .tv #chiamata b {
-  font-size: 9vw;
+  font-size: 11.6vw;
 }
 .tv #cTxt {
-  font-size: 1.7vw !important;
-  border-radius: 1vw;
+  font-size: 1.5vw !important;
+  border-radius: .8vw;
+  max-width: 13vw;
+}
+.tv #cNum:empty ~ #cTxt {
+  max-width: none;
 }
 .tv #fumetto {
   font-size: 2.9vw;
@@ -1499,11 +1555,11 @@ dialog::backdrop {
   font-size: 2.4vw;
 }
 .tv #fumetto b:not(.sfida b):not(.ah) {
-  width: 5.4vw;
-  height: 5.4vw;
-  top: -4.6vw;
-  font-size: 2.5vw;
-  line-height: 5.4vw;
+  width: 8.4vw;
+  height: 8.4vw;
+  top: -7vw;
+  font-size: 4.3vw;
+  line-height: 8.4vw;
 }
 .tv #fumetto .ava {
   width: 8vw;
@@ -1528,7 +1584,7 @@ dialog::backdrop {
   max-width: 34vw;
 }
 .tv #dVinci .gr i {
-  font-size: 1.7vw;
+  font-size: 2.2vw;
 }
 .tv .fine {
   display: none;
@@ -1553,13 +1609,13 @@ dialog::backdrop {
   width: 13vw;
 }
 .tv #dVinci .v2 .gr i {
-  font-size: 1.35vw;
+  font-size: 1.75vw;
 }
 .tv #dVinci .v3 .gr i {
-  font-size: .85vw;
+  font-size: 1.12vw;
 }
 .tv #dVinci .v4 .gr i {
-  font-size: .6vw;
+  font-size: .8vw;
 }
 .tv #dVinci .v3 .chi,
 .tv #dVinci .v4 .chi {
@@ -1575,6 +1631,16 @@ dialog::backdrop {
   width: 10vw;
   height: 10vw;
   font-size: 4vw;
+}
+.tv #scena.apre {
+  grid-column: 1/-1 !important;
+  z-index: 20;
+}
+.tv.apertura body > #premi {
+  visibility: hidden;
+}
+.tv #auguri {
+  font-size: 7vw;
 }
 #tvStrato {
   position: fixed;
@@ -1725,8 +1791,16 @@ dialog::backdrop {
   overflow: hidden;
 }
 .tv.piatto #scena {
+  z-index: auto;
+}
+.tv.piatto body > #tab {
+  position: relative;
   z-index: 1;
   background: none;
+}
+.tv.piatto #fumetto,
+.tv.piatto #chiamata {
+  z-index: 3;
 }
 .tv.piatto #due {
   display: block;
@@ -1739,7 +1813,12 @@ dialog::backdrop {
   max-width: 76vh;
   margin: auto;
 }
+.tv.piatto #cTxt {
+  max-width: 21vw;
+}
 .tv.piatto #chiamata {
+  flex-direction: row-reverse;
+  align-items: center;
   bottom: auto;
   top: 2vh;
   left: auto;
@@ -1747,12 +1826,20 @@ dialog::backdrop {
   text-align: right;
 }
 .tv.piatto #chiamata b {
-  font-size: 5vw;
-  color: var(--rosso);
-  text-shadow: none;
+  font-size: 6.4vw;
 }
 .tv.piatto #griglia i {
-  font-size: 1.6vw;
+  font-size: 2.1vw;
+  background: #ffffffe0;
+  color: var(--ink);
+}
+.tv.piatto #griglia i.si {
+  background: var(--rosso);
+  color: #fff;
+}
+.tv.piatto #griglia i.ult {
+  background: var(--giallo);
+  color: var(--ink);
 }
 @supports not (aspect-ratio:1) {
   .gr i,
@@ -1805,9 +1892,10 @@ dialog::backdrop {
 <div id="tvStrato" hidden><div id="tvInv"><div class="qr" id="tvQr"></div><div><h2>Prendi il telefono</h2><p>Apri la fotocamera e inquadra il codice.<br>Dal telefono metti i giocatori e fotografi le cartelle.</p><p class="cod" id="tvCod"></p><p id="tvTel"></p></div></div><div id="tvAng" hidden><div class="qr" id="tvQr2"></div><div><b id="tvCod2"></b><span id="tvTel2"></span></div></div><p id="tvOk" hidden>Premi OK per accendere la voce</p></div>
 <dialog id="dSi" aria-labelledby="sTit"><div class="dc"><h2 id="sTit"></h2><p id="sTxt"></p></div><div class="fine"><button id="sOk" class="oro"></button><button id="sNo" class="nudo">No, torna indietro</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="regole.js?v=6ab86bf8"></script>
-<script src="qr.js?v=6ab86bf8"></script>
-<script src="filo.js?v=6ab86bf8"></script>
-<script src="gioco.js?v=6ab86bf8"></script>
+<script src="regole.js?v=1f2eb05f"></script>
+<script src="qr.js?v=1f2eb05f"></script>
+<script src="filo.js?v=1f2eb05f"></script>
+<script src="cielo.js?v=1f2eb05f"></script>
+<script src="gioco.js?v=1f2eb05f"></script>
 </body>
 </html>

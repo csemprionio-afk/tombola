@@ -395,6 +395,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     if (((_a2 = b == null ? void 0 : b.schede) == null ? void 0 : _a2.length) && b.schede.every((s) => Array.isArray(s.righe))) apriEditor2(b.schede, { sub: (_b = b.sub) != null ? _b : "", modifica: (_c = b.modifica) != null ? _c : null, nome: (_d = b.nome) != null ? _d : "" });
     scena == null ? void 0 : scena.sistema(S.estratti);
     Rete.avvia();
+    Auguri.avvia();
   };
   var sano = sano2, toast = toast2, pesca = pesca2, creaRima = creaRima2, voceVincita = voceVincita2, sfotto = sfotto2, fattoDopo = fattoDopo2, tardi = tardi2, primoPiano = primoPiano2, viaPrimoPiano = viaPrimoPiano2, disegnaGiocatori = disegnaGiocatori2, aggiorna = aggiorna2, bottoni = bottoni2, cambiato = cambiato2, commento = commento2, quasi = quasi2, ferma = ferma2, apri = apri2, chiedi = chiedi2, chiediNuova = chiediNuova2, ricomincia = ricomincia2, prossimoNome = prossimoNome2, mettiCartella = mettiCartella2, mostraViso = mostraViso2, dai = dai2, aCaso = aCaso2, apriEditor = apriEditor2, disegnaEditor = disegnaEditor2, valuta = valuta2, disegnaChi = disegnaChi2, raddrizza = raddrizza2, avvia = avvia2;
   const $ = (id) => document.getElementById(id);
@@ -741,6 +742,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     }
   }
   async function estrai() {
+    Auguri.via();
     if (ruolo === "tel") return Rete.cmd("estrai");
     if (presenta) return presenta();
     if (occupato) return;
@@ -839,6 +841,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     $("vPista").innerHTML = altri.map((x, i) => `<span style="--d:${i % 4}">${ava(x)}</span>`).join("");
     $("vPista").hidden = !altri.length;
     viaPrimoPiano2();
+    Cielo.raffica(p.k > 5 ? 22 : 10);
     scena == null ? void 0 : scena.festa(p.k, ids);
     Audio3.festa(P.indexOf(p));
     Audio3.musica(p.k === 15 ? 0 : p.k > 3 ? 22.5 : 7.5);
@@ -1457,6 +1460,52 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     Audio3.sblocca();
     if (autoOn) tieniAcceso(true);
   });
+  const Auguri = (() => {
+    const el = $("scena");
+    let aperta = false, detto = 0, T = 0;
+    function via() {
+      if (!aperta) return;
+      aperta = false;
+      clearTimeout(T);
+      el.classList.remove("apre");
+      document.documentElement.classList.remove("apertura");
+      Cielo.zitto();
+    }
+    function mezzanotte(d = /* @__PURE__ */ new Date()) {
+      if (d.getMonth() || d.getDate() !== 1 || d.getHours() || d.getMinutes() > 9 || detto === d.getFullYear()) return;
+      if (document.hidden) return;
+      detto = d.getFullYear();
+      $("auguri").textContent = `Buon ${detto}!`;
+      $("auguri").hidden = false;
+      Cielo.raffica(40);
+      if (!calmo) scena == null ? void 0 : scena.festa(15, S.gioc.map((g) => g.id));
+      setTimeout(() => {
+        $("auguri").hidden = true;
+      }, 14e3);
+    }
+    return {
+      via,
+      mezzanotte,
+      avvia() {
+        var _a2;
+        if (!Cielo.avvia($("cielo"), calmo)) return;
+        setInterval(mezzanotte, 1e3);
+        const anno = Cielo.anno();
+        if (!anno || calmo || S.estratti.length || ruolo === "tel") return;
+        aperta = true;
+        el.classList.add("apre");
+        document.documentElement.classList.add("apertura");
+        const parti = () => {
+          if (aperta) Cielo.scrivi("Buon", String(anno), 5.6, via);
+          Cielo.raffica(16);
+        };
+        T = setTimeout(via, 9e3);
+        Promise.race([((_a2 = document.fonts) == null ? void 0 : _a2.load) ? document.fonts.load('40px "Bowlby One"', "Buon 2027").catch(() => {
+        }) : null, attendi(1500)]).then(parti);
+        for (const k of ["pointerdown", "keydown"]) addEventListener(k, via, { once: true, capture: true });
+      }
+    };
+  })();
   const Festa = (() => {
     var _a2, _b;
     const MEMO = CHIAVE + "-festa";
@@ -2142,7 +2191,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     document.documentElement.classList.add("piatto");
     $("attesa").hidden = true;
   };
-  import("./scena.js?v=6ab86bf8").then((m) => m.crea($("cv"), calmo)).then((s) => {
+  import("./scena.js?v=1f2eb05f").then((m) => m.crea($("cv"), calmo)).then((s) => {
     scena = s;
     $("attesa").hidden = true;
     disegnaGiocatori2();

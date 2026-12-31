@@ -1,6 +1,6 @@
 import * as THREE from "./three.module.min.js";
 const BLOCCHI = ["#ffc9d2", "#bfe0ff", "#fff0a8", "#cdeec2", "#e2d0ff", "#ffd9b0"];
-const PASSO = 1.08, R = 0.44;
+const PASSO = 1.08, R = 0.5;
 const posto = (n) => {
   const i = n - 1;
   return new THREE.Vector3((i % 10 - 4.5) * PASSO, (4 - Math.floor(i / 10)) * PASSO, 0.32);
@@ -17,21 +17,16 @@ const tela = (w, h, f) => {
   return t;
 };
 export async function crea(cv, calmo) {
-  var _a, _b;
   await Promise.race([document.fonts.load('40px "Bowlby One"', "0123456789").catch(() => {
   }), new Promise((r) => setTimeout(r, 3e3))]);
   const F = '"Bowlby One","Arial Black",sans-serif';
-  const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: "low-power" });
+  const ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: "low-power" });
   ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   ren.shadowMap.enabled = true;
   ren.shadowMap.type = THREE.PCFSoftShadowMap;
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.1, 120);
-  const sfondo = () => {
-    const c = new THREE.Color(getComputedStyle(document.body).backgroundColor);
-    sc.background = c;
-    sc.fog = new THREE.Fog(c, 30, 62);
-  };
-  sfondo();
+  ren.setClearAlpha(0);
+  sc.fog = new THREE.Fog("#3a1a4e", 26, 58);
   const cielo = new THREE.HemisphereLight("#fff6ea", "#a03038", 1.7), sole = new THREE.DirectionalLight("#fff0d8", 2.5);
   sole.position.set(-7, 14, 11);
   sole.castShadow = true;
@@ -58,9 +53,10 @@ export async function crea(cv, calmo) {
     x.fillRect(0, 0, w, 64);
   });
   quad.wrapS = quad.wrapT = THREE.RepeatWrapping;
-  quad.repeat.set(44, 44);
-  const tavolo = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: quad, roughness: 0.95 }));
+  quad.repeat.set(44, 22);
+  const tavolo = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshStandardMaterial({ map: quad, roughness: 0.95 }));
   tavolo.rotation.x = -Math.PI / 2;
+  tavolo.position.z = 12;
   tavolo.receiveShadow = true;
   sc.add(tavolo);
   const tab = new THREE.Group();
@@ -78,12 +74,13 @@ export async function crea(cv, calmo) {
       const c = (n - 1) % 10, r = Math.floor((n - 1) / 10), px = (c * PASSO + 0.25) * u, py = (r * PASSO + 0.25) * u, s = PASSO * u;
       x.fillStyle = BLOCCHI[Math.floor(r / 3) * 2 + (c > 4 ? 1 : 0)];
       x.fillRect(px, py, s + 0.5, s + 0.5);
-      x.strokeStyle = "#ffffffcc";
-      x.lineWidth = 4;
+      x.strokeStyle = "#ffffff";
+      x.lineWidth = 6;
       x.strokeRect(px, py, s, s);
       x.fillStyle = "#2b080c";
-      x.font = `${s * 0.46}px ${F}`;
-      x.fillText(n, px + s / 2, py + s * 0.53);
+      x.fillStyle = "#2b080ca8";
+      x.font = `${s * (n < 10 ? 0.68 : 0.565)}px ${F}`;
+      x.fillText(n, px + s / 2, py + s * 0.54);
     }
     x.strokeStyle = "#2b080c";
     x.lineWidth = 6;
@@ -109,17 +106,17 @@ export async function crea(cv, calmo) {
     x.textBaseline = "middle";
     for (let n = 1; n < 91; n++) {
       const cx = (n - 1) % 10 * 128 + 64, cy = Math.floor((n - 1) / 10) * 128 + 64;
-      x.fillStyle = "#ffd98f";
+      x.fillStyle = "#ffec9e";
       x.fillRect(cx - 64, cy - 64, 128, 128);
       x.strokeStyle = "#b3121f";
-      x.lineWidth = 6;
+      x.lineWidth = 5;
       x.beginPath();
-      x.arc(cx, cy, 53, 0, 7);
+      x.arc(cx, cy, 58, 0, 7);
       x.stroke();
-      x.fillStyle = "#8d0c17";
-      x.font = `${n < 10 ? 74 : 60}px ${F}`;
-      x.fillText(n, cx, cy + 4);
-      if (n === 6 || n === 9) x.fillRect(cx - 22, cy + 34, 44, 7);
+      x.fillStyle = "#a30612";
+      x.font = `${n < 10 ? 90 : 71}px ${F}`;
+      x.fillText(n, cx, cy + (n === 6 || n === 9 ? -1 : 5));
+      if (n === 6 || n === 9) x.fillRect(cx - 24, cy + 38, 48, 8);
     }
   });
   atl.generateMipmaps = true;
@@ -191,10 +188,10 @@ export async function crea(cv, calmo) {
     for (const p of pers) {
       fila.remove(p.g);
       p.g.traverse((m) => {
-        var _a2;
+        var _a;
         if (m.isMesh) {
           m.geometry.dispose();
-          (_a2 = m.material.map) == null ? void 0 : _a2.dispose();
+          (_a = m.material.map) == null ? void 0 : _a.dispose();
           m.material.dispose();
         }
       });
@@ -347,7 +344,7 @@ export async function crea(cv, calmo) {
     if (!rafId && viva) rafId = requestAnimationFrame(passo);
   };
   function passo(t) {
-    var _a2, _b2, _c;
+    var _a, _b, _c;
     rafId = 0;
     if (!viva) return;
     let ancora = false;
@@ -357,7 +354,7 @@ export async function crea(cv, calmo) {
       ancora = true;
     }
     if (anim) {
-      (_a2 = anim.t0) != null ? _a2 : anim.t0 = t;
+      (_a = anim.t0) != null ? _a : anim.t0 = t;
       const s = (t - anim.t0) / 1e3, m = pezzi[anim.n];
       ancora = true;
       const sc1 = Math.max(0, 1 - s / 0.75), on = s < 0.75;
@@ -372,7 +369,7 @@ export async function crea(cv, calmo) {
           anim.qd = new THREE.Quaternion().setFromEuler(new THREE.Euler(1, 3, 2));
           m.visible = true;
         }
-        const D = davanti(), T = inTab(anim.n), G = 2.35;
+        const D = davanti(), T = inTab(anim.n), G = cam.aspect < 1 ? 3 : 3.3;
         if (s < 1.15) {
           const k = dolce((s - 0.55) / 0.6);
           m.position.lerpVectors(anim.da, D.p, k);
@@ -396,7 +393,7 @@ export async function crea(cv, calmo) {
       }
     }
     if (volo) {
-      (_b2 = volo.t0) != null ? _b2 : volo.t0 = t;
+      (_b = volo.t0) != null ? _b : volo.t0 = t;
       const s = (t - volo.t0) / 1e3, D = davanti(), casa = volo.p.g.localToWorld(new THREE.Vector3(0, volo.p.y, 0)), qc = tab.quaternion;
       ancora = true;
       if (volo.via && !volo.t1) volo.t1 = t;
@@ -559,21 +556,15 @@ export async function crea(cv, calmo) {
   cv.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     persoT = setTimeout(() => {
-      var _a2;
+      var _a;
       viva = false;
-      (_a2 = api.alGuasto) == null ? void 0 : _a2.call(api);
+      (_a = api.alGuasto) == null ? void 0 : _a.call(api);
     }, 6e3);
   });
   cv.addEventListener("webglcontextrestored", () => {
     clearTimeout(persoT);
     misura();
   });
-  const tema = () => {
-    sfondo();
-    sveglia();
-  };
-  new MutationObserver(tema).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  (_b = (_a = matchMedia("(prefers-color-scheme:dark)")).addEventListener) == null ? void 0 : _b.call(_a, "change", tema);
   const ro = new ResizeObserver(misura);
   ro.observe(cv);
   misura();
