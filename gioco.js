@@ -2600,6 +2600,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
       $("tvTel").textContent = Filo.attivo() ? n ? n === 1 ? "1 telefono collegato" : n + " telefoni collegati" : "Aspetto il primo telefono…" : "Mi collego a internet…";
       $("tvTel2").textContent = n ? n === 1 ? "1 telefono" : n + " telefoni" : "Inquadrami!";
       $("tvOk").hidden = Audio3.acceso() || !S.opz.voce;
+      cambiaIntero();
     }
     let ombra = /* @__PURE__ */ new Map(), ombraOpz = "", attese = [], k = 0, vivo = 0, tvAvvio = 0, tvRev = 0, prima = true, remoto = {}, applico = false, locali = [], sceglie = 0, rimandato = false;
     const foto = {};
@@ -2896,10 +2897,38 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     $("tvVia").onclick = scollega;
     $("tvChiudi").onclick = () => $("dTv").close();
     $("filoVia").onclick = () => $("bTv").onclick();
+    const D = document, E = D.documentElement, intero = () => !!(D.fullscreenElement || D.webkitFullscreenElement), puoIntero = () => {
+      var _a2, _b;
+      return !!(E.requestFullscreen || E.webkitRequestFullscreen) && ((_b = (_a2 = D.fullscreenEnabled) != null ? _a2 : D.webkitFullscreenEnabled) != null ? _b : true);
+    };
+    let uscito = false, chiesto = false;
+    function aTutto() {
+      var _a2;
+      if (ruolo !== "tv" || intero() || !puoIntero()) return;
+      chiesto = true;
+      try {
+        const r = E.requestFullscreen ? E.requestFullscreen({ navigationUI: "hide" }) : E.webkitRequestFullscreen();
+        (_a2 = r == null ? void 0 : r.catch) == null ? void 0 : _a2.call(r, () => {
+        });
+      } catch {
+      }
+    }
+    const cambiaIntero = (e) => {
+      if (e && !intero() && chiesto) uscito = true;
+      $("tvInt").hidden = ruolo !== "tv" || intero() || !puoIntero();
+    };
+    for (const k2 of ["fullscreenchange", "webkitfullscreenchange"]) D.addEventListener(k2, cambiaIntero);
+    $("tvInt").onclick = () => aTutto();
+    addEventListener("pointerup", () => {
+      if (!uscito) aTutto();
+    }, true);
+    addEventListener("keydown", (e) => {
+      if (ruolo === "tv" && !e.repeat && (/^f$/i.test(e.key) && !e.ctrlKey && !e.metaKey || !uscito && /^(Enter| |MediaPlayPause)$/.test(e.key))) aTutto();
+    }, true);
     addEventListener("keydown", (e) => {
       if (ruolo !== "tv" || !/^(Enter| |MediaPlayPause)$/.test(e.key) || e.repeat) return;
       e.preventDefault();
-      const muto = !Audio3.acceso();
+      const muto = !Audio3.acceso() || !$("tvOk").hidden;
       Audio3.sblocca();
       setTimeout(schermata, 500);
       if (muto && S.opz.voce || !S.gioc.some((g) => g.cartelle.length)) return;
@@ -2954,7 +2983,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     document.documentElement.classList.add("piatto");
     $("attesa").hidden = true;
   };
-  import("./scena.js?v=2a4ef0f2").then((m) => m.crea($("cv"), calmo)).then((s) => {
+  import("./scena.js?v=40ecc421").then((m) => m.crea($("cv"), calmo)).then((s) => {
     scena = s;
     $("attesa").hidden = true;
     disegnaGiocatori2();

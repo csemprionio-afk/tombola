@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#130a33">
 <link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png"><link rel="manifest" href="app.json">
-<script src="vecchi.js?v=2a4ef0f2"></script>
+<script src="vecchi.js?v=40ecc421"></script>
 <style>@font-face {
   font-family: "Unbounded";
   font-weight: 800;
@@ -2157,6 +2157,21 @@ dialog::backdrop {
   font-size: 1vw;
   font-weight: 700;
 }
+#tvInt {
+  position: absolute;
+  left: 1vw;
+  top: 16.5vh;
+  pointer-events: auto;
+  background: #170b38d9;
+  color: #fff;
+  font-size: 1.15vw;
+  min-height: 0;
+  padding: 1vh 1vw;
+  border-radius: .9vw;
+}
+.tv #tvInt:hover {
+  background: var(--piano2);
+}
 #tvOk {
   position: absolute;
   left: 3vw;
@@ -2541,13 +2556,13 @@ dialog::backdrop {
 <dialog id="dTv" aria-labelledby="tvTit"><div class="dc"><h2 id="tvTit">Gioca sulla TV</h2><div id="tvNo"><p>La TV mostra il tabellone e parla. Col telefono fai le foto e premi Estrai.</p><ol><li>Sul browser della TV apri <b id="tvInd"></b></li><li>Inquadra il codice della TV con la fotocamera del telefono, oppure scrivi qui le 6 lettere.</li></ol><form id="tvForm"><input id="tvC" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codice" aria-label="Codice della TV"><button class="oro">Collega</button></form><button id="tvQuesto" type="button">Questo schermo è la TV</button></div><div id="tvSi" hidden><p id="tvStato"></p><button id="festaB" type="button">Festa sul telefono</button> <button id="tvVia" type="button">Scollega dalla TV</button></div></div><div class="fine"><button id="tvChiudi" class="nudo">Chiudi</button></div></dialog>
 <dialog id="dFesta" aria-labelledby="fTit"><div class="dc"><h2 id="fTit">Festa sul telefono?</h2><p>Quando qualcuno vince, questo telefono vibra, suona e fa lampeggiare la torcia.</p><p>Ti chiederà il permesso della fotocamera: serve solo per accendere la torcia.</p></div><div class="fine"><button id="fSi" class="oro">Accendi la festa</button><button id="fNo" class="nudo">No, grazie</button></div></dialog>
 <button id="lampo" type="button" hidden><b id="lampoT"></b><span id="lampoC"></span><small>Tocca per fermare</small></button>
-<div id="tvStrato" hidden><div id="tvInv"><div class="qr" id="tvQr"></div><div><h2>Prendi il telefono</h2><p>Apri la fotocamera e inquadra il codice.<br>Dal telefono metti i giocatori e fotografi le cartelle.</p><p class="cod" id="tvCod"></p><p id="tvTel"></p></div></div><div id="tvAng" hidden><div class="qr" id="tvQr2"></div><div><b id="tvCod2"></b><span id="tvTel2"></span></div></div><p id="tvOk" hidden>Premi OK per accendere la voce</p></div>
+<div id="tvStrato" hidden><div id="tvInv"><div class="qr" id="tvQr"></div><div><h2>Prendi il telefono</h2><p>Apri la fotocamera e inquadra il codice.<br>Dal telefono metti i giocatori e fotografi le cartelle.</p><p class="cod" id="tvCod"></p><p id="tvTel"></p></div></div><div id="tvAng" hidden><div class="qr" id="tvQr2"></div><div><b id="tvCod2"></b><span id="tvTel2"></span></div></div><p id="tvOk" hidden>Clicca qui o premi OK: voce e schermo intero</p><button id="tvInt" type="button" hidden>Schermo intero</button></div>
 <dialog id="dSi" aria-labelledby="sTit"><div class="dc"><h2 id="sTit"></h2><p id="sTxt"></p></div><div class="fine"><button id="sOk" class="oro"></button><button id="sNo" class="nudo">No, torna indietro</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="regole.js?v=2a4ef0f2"></script>
-<script src="qr.js?v=2a4ef0f2"></script>
-<script src="filo.js?v=2a4ef0f2"></script>
-<script src="cielo.js?v=2a4ef0f2"></script>
-<script src="gioco.js?v=2a4ef0f2"></script>
+<script src="regole.js?v=40ecc421"></script>
+<script src="qr.js?v=40ecc421"></script>
+<script src="filo.js?v=40ecc421"></script>
+<script src="cielo.js?v=40ecc421"></script>
+<script src="gioco.js?v=40ecc421"></script>
 </body>
 </html>
