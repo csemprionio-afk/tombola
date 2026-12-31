@@ -9,7 +9,7 @@ Il gioco chiama i numeri, legge le cartelle dalle foto e festeggia chi vince.
 
 1. Apri l'indirizzo della TV nel browser della TV e premi OK per accendere la voce.
 2. Inquadra il codice QR con il telefono.
-3. Dal telefono aggiungi i giocatori, fotografa le cartelle e premi Estrai.
+3. Dal telefono aggiungi i giocatori, premi «Scatta le cartelle» e poi Estrai.
 
 Le foto si leggono sul telefono. Fra telefono e TV i messaggi passano, cifrati, da servizi pubblici di inoltro.
 

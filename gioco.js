@@ -112,7 +112,7 @@ var _a;
     $("bTutti").textContent = `Aggiungi ${chiN.slice(0, -1).join(", ")} e ${chiN.at(-1)}`;
     $("gioc").innerHTML = inGioco().map((g) => `<article data-g="${esc(g.id)}" style="--foglio:${foglioDi(g.id)}"><div class="testaG"><label class="avaB">${ava(g)}<input type="file" accept="image/*" data-a="viso" aria-label="Foto di ${esc(g.nome)}"></label><div><h3>${esc(g.nome)}</h3><span class="stato"></span></div></div>
 <div class="cartelle">${g.cartelle.map((c, i) => `<div class="cartella" data-c="${esc(c.id)}"><div class="gr">${celle(c)}</div><div class="piede"><span>Cartella ${i + 1}</span><button data-a="mod" aria-label="Correggi cartella ${i + 1} di ${esc(g.nome)}">Correggi</button></div></div>`).join("") || "<p>Ancora senza cartelle: aggiungile qui sotto.</p>"}</div>
-${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.cartelle.length ? " open" : ""}${g.cartelle.length ? "" : " data-v"}><summary>Aggiungi o togli</summary><div class="azioni"><label class="foto">Foto delle cartelle<input type="file" accept="image/*" multiple data-a="foto" aria-label="Foto delle cartelle di ${esc(g.nome)}"></label><button data-a="mano">Scrivi i numeri</button><button data-a="caso">Cartella a caso</button><button data-a="via">Togli ${esc(g.nome)}</button></div>${F.idx && !nomeNoto(g.nome) ? "<p>Questo nome non è ancora registrato: la voce dice la rima senza nome.</p>" : ""}</details>`}</article>`).join("");
+${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.cartelle.length ? " open" : ""}${g.cartelle.length ? "" : " data-v"}><summary>Aggiungi o togli</summary><div class="azioni"><button data-a="scatta" class="oro">Scatta le cartelle</button><label class="foto">Foto già fatta<input type="file" accept="image/*" multiple data-a="foto" aria-label="Foto delle cartelle di ${esc(g.nome)}"></label><button data-a="mano">Scrivi i numeri</button><button data-a="caso">Cartella a caso</button><button data-a="via">Togli ${esc(g.nome)}</button></div>${F.idx && !nomeNoto(g.nome) ? "<p>Questo nome non è ancora registrato: la voce dice la rima senza nome.</p>" : ""}</details>`}</article>`).join("");
     scena == null ? void 0 : scena.giocatori(inGioco().map((g) => ({ id: g.id, foto: g.foto || "", lettera: iniziali(g.nome), colore: foglioDi(g.id) })));
     if (ruolo !== "tel") Audio3.prepara(S.gioc.map((g) => nomeNoto(g.nome)).filter(Boolean));
     aggiorna2();
@@ -380,6 +380,21 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     }
     x.putImageData(D, 0, 0);
     return o.toDataURL("image/jpeg", 0.85);
+  }, inserisci2 = function(schede, nome) {
+    const gia = new Set(S.gioc.flatMap((g2) => g2.cartelle.map((c) => chiaveC(c.righe)))), nuove = [];
+    let g = null, doppie = 0;
+    const cera = !!trova(nome);
+    for (const s of schede) {
+      const k = chiaveC(s.righe);
+      if (gia.has(k)) {
+        doppie++;
+        continue;
+      }
+      gia.add(k);
+      g = mettiCartella2(g ? g.nome : nome, s.righe);
+      nuove.push(k);
+    }
+    return { g, nuove, doppie, cera };
   }, avvia2 = function() {
     var _a2, _b, _c, _d;
     let x;
@@ -397,7 +412,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     Rete.avvia();
     Auguri.avvia();
   };
-  var sano = sano2, toast = toast2, pesca = pesca2, creaRima = creaRima2, voceVincita = voceVincita2, sfotto = sfotto2, fattoDopo = fattoDopo2, tardi = tardi2, primoPiano = primoPiano2, viaPrimoPiano = viaPrimoPiano2, disegnaGiocatori = disegnaGiocatori2, aggiorna = aggiorna2, bottoni = bottoni2, cambiato = cambiato2, commento = commento2, quasi = quasi2, ferma = ferma2, apri = apri2, chiedi = chiedi2, chiediNuova = chiediNuova2, ricomincia = ricomincia2, prossimoNome = prossimoNome2, mettiCartella = mettiCartella2, mostraViso = mostraViso2, dai = dai2, aCaso = aCaso2, apriEditor = apriEditor2, disegnaEditor = disegnaEditor2, valuta = valuta2, disegnaChi = disegnaChi2, raddrizza = raddrizza2, avvia = avvia2;
+  var sano = sano2, toast = toast2, pesca = pesca2, creaRima = creaRima2, voceVincita = voceVincita2, sfotto = sfotto2, fattoDopo = fattoDopo2, tardi = tardi2, primoPiano = primoPiano2, viaPrimoPiano = viaPrimoPiano2, disegnaGiocatori = disegnaGiocatori2, aggiorna = aggiorna2, bottoni = bottoni2, cambiato = cambiato2, commento = commento2, quasi = quasi2, ferma = ferma2, apri = apri2, chiedi = chiedi2, chiediNuova = chiediNuova2, ricomincia = ricomincia2, prossimoNome = prossimoNome2, mettiCartella = mettiCartella2, mostraViso = mostraViso2, dai = dai2, aCaso = aCaso2, apriEditor = apriEditor2, disegnaEditor = disegnaEditor2, valuta = valuta2, disegnaChi = disegnaChi2, raddrizza = raddrizza2, inserisci = inserisci2, avvia = avvia2;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const euro = (c) => (c / 100).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
@@ -746,7 +761,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     if (ruolo === "tel") return Rete.cmd("estrai");
     if (presenta) return presenta();
     if (occupato) return;
-    if (leggendo && !autoOn) return toast2("Sto leggendo la foto: aspetta un attimo, o premi Ferma.");
+    if (leggendo && !autoOn) return toast2("Sto leggendo la foto: aspetta un attimo.");
     if (document.querySelector("dialog[open]") || leggendo) {
       if (autoOn) {
         clearTimeout(autoT);
@@ -1091,88 +1106,426 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     }
   }
   let leggendo = null;
-  async function leggiFoto(lista, nome, modulo = false) {
-    var _a2;
-    const file = [...lista].slice(0, 12);
-    if (!file.length) return;
-    if (leggendo) {
-      toast2("Sto già leggendo le foto.");
-      return;
+  const Voti = /* @__PURE__ */ (() => {
+    const piatta = (s) => s.righe.flat();
+    function aggiungi(G, l, i) {
+      for (const s of l) {
+        const us = new Set(piatta(s));
+        let k = -1, m = 8;
+        G.forEach((g, j) => {
+          if (g.some((q) => q.i === i)) return;
+          const c = Math.max(...g.map((q) => piatta(q.s).filter((n) => us.has(n)).length));
+          if (c > m) {
+            m = c;
+            k = j;
+          }
+        });
+        k < 0 ? G.push([{ i, s }]) : G[k].push({ i, s });
+      }
     }
-    if (lista.length > 12) toast2("Leggo le prime 12 foto: le altre mandale dopo.");
-    ferma2();
-    const ctl = leggendo = new AbortController(), pronte = [], schede = [];
-    let errore = "", gemelle = 0;
-    ctl.signal.addEventListener("abort", () => Lettura.smonta(new Error("fermato")));
-    $("lettura").hidden = false;
-    $("lTxt").textContent = "Apro la foto…";
-    $("lettura").scrollIntoView({ block: "nearest" });
-    for (let i = 0; i < file.length && !ctl.signal.aborted; i++) {
-      let im = null, url = "", c = null;
+    function decidi(g, controlla) {
+      var _a2;
+      const righe = [], dubbi = [];
+      let ok = g.length > 1;
+      for (let r = 0; r < 3; r++) {
+        const v = /* @__PURE__ */ new Map();
+        for (const { s } of g) for (const n of s.righe[r]) if (n !== null) {
+          const o = (_a2 = v.get(n)) != null ? _a2 : [0, 0];
+          o[0]++;
+          if (!s.dubbi.includes(n)) o[1]++;
+          v.set(n, o);
+        }
+        const l = [...v].sort((a, b2) => b2[1][1] - a[1][1] || b2[1][0] - a[1][0]), top = l.slice(0, 5);
+        while (top.length < 5) top.push([null, [0, 0]]);
+        righe.push(top.map((x) => x[0]).sort((a, b2) => a - b2));
+        for (const [n, [, t]] of top) if (t < 2) {
+          ok = false;
+          if (n !== null) dubbi.push(n);
+        }
+        if (l[5] && l[5][1][1] >= top[4][1][1]) {
+          ok = false;
+          dubbi.push(top[4][0]);
+        }
+      }
+      const R = controlla(righe);
+      if (!R.err.length && !R.avv.length && ok) return { righe, dubbi: [], sicura: true };
+      const b = [...g].sort((a, c) => a.s.dubbi.length - c.s.dubbi.length)[0].s, val = !R.err.length ? righe : b.righe;
+      return { righe: val, dubbi: [.../* @__PURE__ */ new Set([...dubbi, ...val === righe ? [] : b.dubbi])].filter((n) => val.flat().includes(n)), sicura: false, viste: g.length };
+    }
+    return { aggiungi, decidi };
+  })();
+  const chiaveC = (righe) => [...righe.flat()].sort((a, b) => a - b).join();
+  const Scatto = (() => {
+    const d = $("dCam"), V = $("cV");
+    let flusso = null, stato = "", nome = "", modulo = false, fisso = false, ultimo = null, dubbie = [], giro = 0;
+    const chiudiCam = () => {
       try {
-        $("lTxt").textContent = file.length > 1 ? `Leggo la foto ${i + 1} di ${file.length}…` : "Cerco le cartelle e leggo i numeri…";
-        await attendi(40);
-        const f = await prepara(file[i], 2600);
-        if (ctl.signal.aborted) break;
-        pronte.push(f);
+        flusso == null ? void 0 : flusso.getTracks().forEach((t) => t.stop());
+      } catch {
+      }
+      flusso = null;
+      V.srcObject = null;
+    };
+    const metti = (s, testo) => {
+      stato = s;
+      d.dataset.s = s;
+      $("cMsg").textContent = testo;
+    };
+    const puo = () => {
+      var _a2, _b;
+      try {
+        const p = (_a2 = document.permissionsPolicy) != null ? _a2 : document.featurePolicy;
+        if ((p == null ? void 0 : p.allowsFeature) && !p.allowsFeature("camera")) return false;
+      } catch {
+      }
+      return !!((_b = navigator.mediaDevices) == null ? void 0 : _b.getUserMedia);
+    };
+    function nomi() {
+      const v = $("cNome").value.trim().toLowerCase(), l = [...S.gioc.map((g) => g.nome), ...Object.values(F.nomi).map((x) => x.n).filter((n) => !S.gioc.some((g) => nomeNoto(g.nome) === nomeNoto(n)))];
+      $("cChi").innerHTML = l.map((n) => `<button type="button" aria-pressed="${n.toLowerCase() === v}">${esc(n)}</button>`).join("");
+    }
+    async function vivo() {
+      var _a2, _b;
+      const io = ++giro;
+      $("cFoto").innerHTML = "";
+      ultimo = null;
+      dubbie = [];
+      $("cNome").value = nome;
+      $("cDi").hidden = fisso;
+      nomi();
+      metti("vivo", fisso ? `Cartelle di ${nome}: inquadrale tutte e scatta.` : "Inquadra tutte le cartelle di un giocatore e scatta.");
+      $("cScatta").disabled = true;
+      Lettura.scalda();
+      if (!d.open) d.showModal();
+      d.focus({ preventScroll: true });
+      try {
+        chiudiCam();
+        const f = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 2560 }, height: { ideal: 1440 } } });
+        if (io !== giro || !d.open) {
+          f.getTracks().forEach((t2) => t2.stop());
+          return;
+        }
+        flusso = f;
+        V.srcObject = f;
+        await V.play().catch(() => {
+        });
+        const t = f.getVideoTracks()[0];
+        t.addEventListener("ended", () => {
+          if (flusso === f && stato === "vivo") vivo();
+        });
         try {
-          im = await createImageBitmap(f);
+          if ((_b = (_a2 = t.getCapabilities) == null ? void 0 : _a2.call(t).focusMode) == null ? void 0 : _b.includes("continuous")) await t.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
         } catch {
-          try {
-            url = URL.createObjectURL(f);
-            im = new Image();
-            im.src = url;
-            await im.decode();
-          } catch {
-            im = null;
-          }
         }
-        if (!im || !im.width) {
-          errore || (errore = "Questa foto non si apre: prova con un altro scatto.");
-          continue;
-        }
-        c = document.createElement("canvas");
-        c.width = im.width;
-        c.height = im.height;
-        const x = c.getContext("2d", { willReadFrequently: true });
-        x.drawImage(im, 0, 0);
-        const tutta = x.getImageData(0, 0, c.width, c.height), l = await Lettura.leggi(tutta.data.slice(), c.width, c.height);
-        if (ctl.signal.aborted) break;
-        if (!l.length) errore || (errore = "In questa foto non ho trovato cartelle: avvicinati, con la luce buona e tutta la cartella dentro.");
-        for (const s of l) {
-          const us = new Set(s.righe.flat()), k = schede.findIndex((q) => q.foto !== i && q.righe.flat().filter((n3) => us.has(n3)).length > 12);
-          if (k >= 0) {
-            gemelle++;
-            if (schede[k].dubbi.length <= s.dubbi.length) continue;
-          }
-          const n2 = { nome, righe: s.righe, dubbi: s.dubbi, letta: true, note: [], foto: i };
-          try {
-            ritagli.set(n2, raddrizza2(tutta, s.quad));
-          } catch (e) {
-            console.warn(e);
-          }
-          if (k >= 0) schede[k] = n2;
-          else schede.push(n2);
-        }
+        for (let i = 0; i < 60 && !V.videoWidth; i++) await attendi(50);
+        if (io === giro) $("cScatta").disabled = !V.videoWidth;
       } catch (e) {
-        if (ctl.signal.aborted) break;
-        console.warn(e);
-        errore || (errore = file.length > 1 ? `La foto ${i + 1} non è stata letta: rifalla.` : "La foto non è stata letta: riprova.");
+        console.info("fotocamera", e == null ? void 0 : e.name);
+        if (io === giro) metti("nocam", "Il gioco non riesce ad aprire la fotocamera. Usa quella del telefono: la foto entra da sola.");
+      }
+    }
+    const ferma22 = () => {
+      giro++;
+      leggendo == null ? void 0 : leggendo.abort();
+      leggendo = null;
+      chiudiCam();
+    };
+    const chiudi = () => {
+      ferma22();
+      d.close();
+    };
+    const tela = (fonte, w, h, max = 2400) => {
+      const k = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+      c.width = Math.round(w * k);
+      c.height = Math.round(h * k);
+      const x = c.getContext("2d", { willReadFrequently: true });
+      x.fillStyle = "#fff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(fonte, 0, 0, c.width, c.height);
+      return c;
+    };
+    const dati = (c) => c.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, c.width, c.height);
+    function variante(c, gradi, k) {
+      const a = gradi * Math.PI / 180, z = Math.min(1, k), W = Math.round(c.width * z), H = Math.round(c.height * z), o = document.createElement("canvas");
+      o.width = W;
+      o.height = H;
+      const x = o.getContext("2d", { willReadFrequently: true });
+      x.fillStyle = "#777";
+      x.fillRect(0, 0, W, H);
+      x.translate(W / 2, H / 2);
+      x.rotate(a);
+      x.scale(k, k);
+      x.drawImage(c, -c.width / 2, -c.height / 2);
+      return { c: o, torna: ([X, Y]) => {
+        const u = (X - W / 2) / k, v = (Y - H / 2) / k;
+        return [u * Math.cos(a) + v * Math.sin(a) + c.width / 2, -u * Math.sin(a) + v * Math.cos(a) + c.height / 2];
+      } };
+    }
+    const VAR = [[1.4, 0.9], [-1.8, 0.8], [0.7, 1.08]];
+    async function leggiSicuro(base, altre, vivo2) {
+      const G = [];
+      let n = 0;
+      for (; n < altre.length + 1; n++) {
+        const q = n ? altre[n - 1]() : { c: base, torna: (p) => p }, t = dati(q.c), l = await Lettura.leggi(t.data, q.c.width, q.c.height);
+        if (!vivo2()) return [];
+        if (q.c !== base) q.c.width = q.c.height = 0;
+        for (const s of l) s.quad = s.quad.map(q.torna);
+        Voti.aggiungi(G, l, n);
+        if (n && (!G.length && n > 1 || G.length && G.every((g) => Voti.decidi(g, Regole.controlla).sicura))) break;
+      }
+      return G.map((g) => ({ ...Voti.decidi(g, Regole.controlla), quad: g[0].s.quad, volte: g.length })).filter((s) => s.sicura || s.volte > 1 || !Regole.controlla(s.righe).err.length);
+    }
+    function segna(base, l) {
+      const k = Math.min(1, 1300 / Math.max(base.width, base.height)), c = document.createElement("canvas");
+      c.width = Math.round(base.width * k);
+      c.height = Math.round(base.height * k);
+      const x = c.getContext("2d");
+      x.drawImage(base, 0, 0, c.width, c.height);
+      x.lineJoin = "round";
+      l.forEach((s, i) => {
+        const col = s.sicura ? "#2fbf4a" : "#ffd02e", P = s.quad.map((p) => [p[0] * k, p[1] * k]), m = P.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), r = Math.max(15, Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) * 0.075);
+        x.beginPath();
+        P.forEach((p, j) => x[j ? "lineTo" : "moveTo"](...p));
+        x.closePath();
+        x.globalAlpha = 0.2;
+        x.fillStyle = col;
+        x.fill();
+        x.globalAlpha = 1;
+        x.strokeStyle = col;
+        x.lineWidth = Math.max(4, r * 0.28);
+        x.stroke();
+        x.beginPath();
+        x.arc(m[0], m[1], r, 0, 7);
+        x.fillStyle = col;
+        x.fill();
+        x.strokeStyle = s.sicura ? "#fff" : "#2b080c";
+        x.fillStyle = "#2b080c";
+        x.lineWidth = r * 0.24;
+        x.lineCap = "round";
+        if (s.sicura) {
+          x.beginPath();
+          x.moveTo(m[0] - r * 0.42, m[1]);
+          x.lineTo(m[0] - r * 0.1, m[1] + r * 0.34);
+          x.lineTo(m[0] + r * 0.46, m[1] - r * 0.34);
+          x.stroke();
+        } else {
+          x.font = `900 ${r * 1.4}px sans-serif`;
+          x.textAlign = "center";
+          x.textBaseline = "middle";
+          x.fillText("?", m[0], m[1] + r * 0.06);
+        }
+      });
+      c.setAttribute("role", "img");
+      c.setAttribute("aria-label", `${l.filter((s) => s.sicura).length} cartelle lette`);
+      $("cFoto").append(c);
+    }
+    async function elabora(lotti) {
+      var _a2, _b, _c;
+      const io = ++giro, ctl = leggendo = new AbortController(), ok = () => io === giro && !ctl.signal.aborted;
+      ctl.signal.addEventListener("abort", () => Lettura.smonta(new Error("fermato")));
+      $("cFoto").innerHTML = "";
+      metti("leggo", "Leggo le cartelle e ricontrollo ogni numero…");
+      if (!d.open) d.showModal();
+      const tutte = [];
+      let errore = "";
+      for (let i = 0; i < lotti.length && ok(); i++) {
+        try {
+          if (lotti.length > 1) $("cMsg").textContent = `Leggo la foto ${i + 1} di ${lotti.length} e ricontrollo ogni numero…`;
+          await attendi(40);
+          const q = await lotti[i]();
+          if (!ok()) return;
+          if (!q) {
+            errore || (errore = "Questa foto non si apre: prova con un altro scatto.");
+            continue;
+          }
+          if (lotti.length === 1) {
+            $("cFoto").innerHTML = "";
+            $("cFoto").append(tela(q.base, q.base.width, q.base.height, 1300));
+          }
+          const l = await leggiSicuro(q.base, q.altre, ok);
+          if (!ok()) return;
+          if (lotti.length === 1) $("cFoto").innerHTML = "";
+          segna(q.base, l);
+          if (!l.length) errore || (errore = "Non ho trovato cartelle: avvicinati, con buona luce e tutte le cartelle dentro.");
+          const tutta = l.some((s) => !s.sicura) ? dati(q.base) : null;
+          for (const s of l) {
+            const us = new Set(s.righe.flat()), k = tutte.findIndex((q2) => q2.i !== i && q2.s.righe.flat().filter((n2) => us.has(n2)).length > 12), v = { i, s, rit: "" };
+            if (!s.sicura) try {
+              v.rit = raddrizza2(tutta, s.quad);
+            } catch {
+            }
+            if (k < 0) tutte.push(v);
+            else if (!tutte[k].s.sicura && s.sicura) tutte[k] = v;
+          }
+          q.base.width = q.base.height = 0;
+        } catch (e) {
+          if (!ok()) return;
+          console.warn(e);
+          errore || (errore = lotti.length > 1 ? `La foto ${i + 1} non è stata letta: rifalla.` : "La foto non è stata letta: riprova.");
+        }
+      }
+      if (!ok()) return;
+      Lettura.riposa();
+      leggendo = null;
+      while (occupato) {
+        await attendi(200);
+        if (io !== giro) return;
+      }
+      const buone = tutte.filter((v) => v.s.sicura).map((v) => v.s);
+      dubbie = tutte.filter((v) => !v.s.sicura).map((v) => {
+        const s = { nome, righe: v.s.righe, dubbi: v.s.dubbi, letta: true, note: [] };
+        if (v.rit) ritagli.set(s, v.rit);
+        return s;
+      });
+      ultimo = buone.length ? inserisci2(buone, nome) : null;
+      if (ultimo == null ? void 0 : ultimo.g) {
+        nome = ultimo.g.nome;
+        if (modulo) dai2(ultimo.g);
+        cambiato2();
+      } else if (modulo && ultimo) $("nome").value = "";
+      const n = (_a2 = ultimo == null ? void 0 : ultimo.nuove.length) != null ? _a2 : 0, dp = (_b = ultimo == null ? void 0 : ultimo.doppie) != null ? _b : 0, t = [];
+      if (n) t.push(`${n === 1 ? "1 cartella inserita" : n + " cartelle inserite"} per ${nome}.`);
+      if (dp) t.push(dp === 1 ? "1 era già in gioco." : `${dp} erano già in gioco.`);
+      if (dubbie.length) t.push(dubbie.length === 1 ? "1 si legge male: controllala tu." : `${dubbie.length} si leggono male: controllale tu.`);
+      if (!tutte.length || errore && lotti.length > 1) t.push(errore);
+      $("cVedi").hidden = !dubbie.length;
+      $("cVedi").textContent = dubbie.length === 1 ? "Controlla la cartella" : `Controlla le ${dubbie.length} cartelle`;
+      $("cAnn").hidden = !n;
+      $("cAltro").hidden = !n || !puo();
+      $("cAncora").textContent = tutte.length ? "Altre cartelle" : "Riprova";
+      $("cFine").classList.toggle("oro", !dubbie.length);
+      metti("esito", t.join(" "));
+      try {
+        if (n) (_c = navigator.vibrate) == null ? void 0 : _c.call(navigator, 60);
+      } catch {
+      }
+    }
+    async function scatta() {
+      if (stato !== "vivo" || !V.videoWidth) return;
+      const io = giro;
+      if (!fisso) nome = $("cNome").value.trim();
+      metti("scatto", "Tieni fermo…");
+      d.classList.add("flash");
+      setTimeout(() => d.classList.remove("flash"), 220);
+      const L = [];
+      for (let i = 0; i < 5; i++) {
+        if (io !== giro) return;
+        try {
+          L.push(tela(V, V.videoWidth, V.videoHeight));
+        } catch (e) {
+          console.warn(e);
+        }
+        if (i < 4) await attendi(190);
+      }
+      if (io !== giro) return;
+      chiudiCam();
+      elabora([async () => L.length ? { base: L[0], altre: L.slice(1).map((c) => () => ({ c, torna: (p) => p })) } : null]);
+    }
+    const daFile = (f) => async () => {
+      var _a2;
+      let im = null, url = "";
+      try {
+        try {
+          im = await createImageBitmap(f, { imageOrientation: "from-image" });
+        } catch {
+          url = URL.createObjectURL(f);
+          im = new Image();
+          im.src = url;
+          await im.decode();
+        }
+        if (!im.width) return null;
+        const base = tela(im, im.width, im.height, 2600);
+        return { base, altre: VAR.map(([a, k]) => () => variante(base, a, k)) };
+      } catch {
+        return null;
       } finally {
         if (url) URL.revokeObjectURL(url);
         (_a2 = im == null ? void 0 : im.close) == null ? void 0 : _a2.call(im);
-        if (c) c.width = c.height = 0;
+      }
+    };
+    function file(lista, n, m) {
+      const f = [...lista].slice(0, 12);
+      if (!f.length) return;
+      ferma2();
+      if (lista.length > 12) toast2("Leggo le prime 12 foto: le altre mandale dopo.");
+      ferma22();
+      nome = n;
+      modulo = m;
+      fisso = !!n && !m;
+      elabora(f.map(daFile));
+    }
+    function apriCam(n, m) {
+      if (libero()) return;
+      nome = n;
+      modulo = m;
+      fisso = !!n && !m;
+      if (puo()) vivo();
+      else {
+        $("fScatto").click();
       }
     }
-    if (!ctl.signal.aborted) Lettura.riposa();
-    leggendo = null;
-    $("lettura").hidden = true;
-    if (ctl.signal.aborted) return;
-    while (document.querySelector("dialog[open]") || occupato) await attendi(300);
-    const n = schede.length, d = schede.reduce((a, s) => a + s.dubbi.length, 0);
-    if (n) apriEditor2(schede, { modulo, nome, sub: `${errore ? errore + " " : ""}Ho trovato ${n === 1 ? "1 cartella" : n + " cartelle"} e le ho divise. ${d ? `${d === 1 ? "Un numero è" : d + " numeri sono"} in giallo: guardali bene.` : "Dai un’occhiata e conferma."} Se ne manca una, aggiungila in fondo.` });
-    else apriEditor2([schedaVuota(nome)], { modulo, nome, foto: pronte, sub: errore + " Oppure scrivi i numeri guardando la foto qui sotto." });
-  }
+    $("cScatta").onclick = scatta;
+    $("cChiudi").onclick = $("cFine").onclick = chiudi;
+    $("cNome").oninput = nomi;
+    $("cChi").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b) {
+        $("cNome").value = b.textContent;
+        nomi();
+      }
+    };
+    $("cAncora").onclick = () => {
+      modulo = modulo && !(ultimo == null ? void 0 : ultimo.g);
+      if (puo()) vivo();
+      else $("fScatto").click();
+    };
+    $("cAltro").onclick = () => {
+      nome = "";
+      fisso = false;
+      modulo = false;
+      vivo();
+    };
+    $("cAnn").onclick = () => {
+      if (!ultimo) return;
+      const via = new Set(ultimo.nuove), k = nome.toLowerCase();
+      for (const g of S.gioc) g.cartelle = g.cartelle.filter((c) => !via.has(chiaveC(c.righe)));
+      if (!ultimo.cera) S.gioc = S.gioc.filter((g) => g.nome.toLowerCase() !== k || g.cartelle.length || g.foto);
+      cambiato2();
+      ultimo = null;
+      $("cAnn").hidden = $("cAltro").hidden = true;
+      $("cAncora").textContent = "Riprova";
+      $("cMsg").textContent = "Tolte. Puoi rifare la foto.";
+    };
+    $("cVedi").onclick = () => {
+      const l = dubbie, m = modulo && !(ultimo == null ? void 0 : ultimo.g);
+      chiudi();
+      apriEditor2(l, { modulo: m, nome, sub: "Queste si leggono male: confronta i numeri in giallo con la foto." });
+    };
+    $("fScatto").onchange = (e) => {
+      const f = [...e.target.files];
+      e.target.value = "";
+      file(f, nome, modulo);
+    };
+    d.addEventListener("close", () => {
+      if (d.open) return;
+      ferma22();
+      $("cFoto").innerHTML = "";
+      stato = "";
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!d.open) return;
+      if (document.hidden) {
+        if (stato === "vivo") {
+          giro++;
+          chiudiCam();
+        }
+      } else if (stato === "vivo" && !flusso) {
+        if (!fisso) nome = $("cNome").value.trim();
+        vivo();
+      }
+    });
+    return { apri: apriCam, file, aperto: () => d.open };
+  })();
   async function ritaglia(f) {
     const b = await prepara(f), url = URL.createObjectURL(b), im = new Image();
     im.src = url;
@@ -1287,7 +1640,6 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     salva();
     bottoni2();
   };
-  $("lStop").onclick = () => leggendo == null ? void 0 : leggendo.abort();
   const libero = () => {
     if (occupato) {
       toast2("Aspetta che finisca la chiamata.");
@@ -1335,8 +1687,9 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
   $("fFoto").onchange = (e) => {
     const f = [...e.target.files];
     e.target.value = "";
-    leggiFoto(f, $("nome").value.trim(), true);
+    Scatto.file(f, $("nome").value.trim(), true);
   };
+  $("bScatta").onclick = () => Scatto.apri($("nome").value.trim(), true);
   $("bMano").onclick = () => {
     if (libero()) return;
     apriEditor2([schedaVuota($("nome").value.trim())], { modulo: true, sub: "Scrivi i 5 numeri di ogni riga, come sulla cartella." });
@@ -1365,6 +1718,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
       return;
     }
     ferma2();
+    if (a === "scatta") return Scatto.apri(g.nome, false);
     if (a === "caso") aCaso2(g.nome);
     if (a === "mano") apriEditor2([schedaVuota(g.nome)], { sub: "Scrivi i 5 numeri di ogni riga, come sulla cartella." });
     if (a === "mod") {
@@ -1394,7 +1748,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     if (e.target.dataset.a !== "foto") return;
     const f = [...e.target.files], g = S.gioc.find((g2) => g2.id === e.target.closest("article").dataset.g);
     e.target.value = "";
-    if (g) leggiFoto(f, g.nome);
+    if (g) Scatto.file(f, g.nome, false);
   });
   $("bOpz").onclick = () => {
     if (occupato) return;
@@ -1547,7 +1901,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     };
     async function torcia() {
       var _a3, _b2, _c;
-      if (!((_a3 = navigator.mediaDevices) == null ? void 0 : _a3.getUserMedia)) return null;
+      if (!((_a3 = navigator.mediaDevices) == null ? void 0 : _a3.getUserMedia) || Scatto.aperto()) return null;
       let t = null;
       if (cam) {
         try {
@@ -2191,7 +2545,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     document.documentElement.classList.add("piatto");
     $("attesa").hidden = true;
   };
-  import("./scena.js?v=531b8e8c").then((m) => m.crea($("cv"), calmo)).then((s) => {
+  import("./scena.js?v=9944fdb9").then((m) => m.crea($("cv"), calmo)).then((s) => {
     scena = s;
     $("attesa").hidden = true;
     disegnaGiocatori2();

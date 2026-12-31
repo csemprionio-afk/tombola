@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#b3121f">
 <link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png"><link rel="manifest" href="app.json">
-<script src="vecchi.js?v=531b8e8c"></script>
+<script src="vecchi.js?v=9944fdb9"></script>
 <style>@font-face {
   font-family: "Bowlby One";
   font-weight: 400;
@@ -686,18 +686,6 @@ header button {
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
-#lettura {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--ink);
-  padding: 10px 16px;
-  border-radius: 10px;
-  margin-top: 12px;
-}
-#lettura span {
-  flex: 1;
-}
 #gioc {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
@@ -848,9 +836,8 @@ details summary {
 }
 </style>
 <section id="partecipanti" class="band"><h2>Chi gioca</h2>
-<form id="nuovo" autocomplete="off"><div class="riga1"><label class="avaB"><span class="ava" id="visoP" style="--foglio:#ffc9d2">Foto</span><input type="file" id="fViso" accept="image/*" aria-label="Foto del giocatore"></label><input id="nome" maxlength="30" placeholder="Nome del giocatore" aria-label="Nome del giocatore"><button class="oro">Aggiungi</button></div><label class="foto oro grande">Fotografa le cartelle<input type="file" id="fFoto" accept="image/*" multiple></label><button type="button" id="bMano">Scrivi i numeri</button><button type="button" id="bCaso">Cartella a caso</button></form>
-<p>Tocca il cerchio per la foto del giocatore, scrivi il nome e premi Aggiungi. Poi premi «Fotografa le cartelle» e fai una foto sola con tutte le sue: le divido, leggo i numeri e li metto in gioco, senza consumare crediti.</p>
-<div id="lettura" hidden role="status"><span id="lTxt"></span><button id="lStop">Ferma</button></div>
+<form id="nuovo" autocomplete="off"><div class="riga1"><label class="avaB"><span class="ava" id="visoP" style="--foglio:#ffc9d2">Foto</span><input type="file" id="fViso" accept="image/*" aria-label="Foto del giocatore"></label><input id="nome" maxlength="30" placeholder="Nome del giocatore" aria-label="Nome del giocatore"><button class="oro">Aggiungi</button></div><button type="button" id="bScatta" class="oro grande">Scatta le cartelle</button><label class="foto">Foto già fatta<input type="file" id="fFoto" accept="image/*" multiple></label><button type="button" id="bMano">Scrivi i numeri</button><button type="button" id="bCaso">Cartella a caso</button></form>
+<p>Scrivi il nome e premi «Scatta le cartelle»: inquadra tutte quelle del giocatore e scatta. Le divido, leggo i numeri due volte e le metto in gioco da sole, senza consumare crediti. Per la foto del viso tocca il cerchio.</p>
 <div id="vuoto"><p>Ancora nessun partecipante. Per la foto: cartelle distese una accanto all'altra, luce buona, tutte intere nell'inquadratura e senza fagioli sopra.</p><button id="bTutti" class="oro" hidden></button> <button id="bProva">Prova con 3 partecipanti finti</button></div>
 <div id="gioc"></div></section>
 
@@ -1855,6 +1842,180 @@ dialog::backdrop {
     margin-right: 12px;
   }
 }
+#dCam {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: #160407;
+  color: #fff;
+  overflow: hidden;
+}
+#dCam[open] {
+  display: flex;
+  flex-direction: column;
+}
+#cVis {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+#cV {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+#cFoto {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#cFoto:empty {
+  display: none;
+}
+#cFoto canvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  margin: auto;
+  flex: none;
+}
+#cBar {
+  flex: none;
+  padding: 12px max(16px, 4vw) max(16px, env(safe-area-inset-bottom));
+  background: var(--ink);
+}
+#cMsg {
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.35;
+  margin-bottom: 10px;
+  max-width: none;
+}
+#dCam:focus {
+  outline: 0;
+}
+#cNome {
+  width: 100%;
+  min-height: 46px;
+  color: var(--ink);
+  background: #fff;
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 14px;
+}
+#cChi {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 0;
+  margin-bottom: 4px;
+}
+#cChi button {
+  flex: none;
+  min-height: 38px;
+  padding: 4px 12px;
+  font-size: 15px;
+}
+#cChi button[aria-pressed=true] {
+  background: var(--giallo);
+  color: var(--ink);
+}
+#cBot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+#cBot > * {
+  display: none;
+}
+#dCam[data-s=vivo] #cScatta,
+#dCam[data-s=vivo] #cChiudi,
+#dCam[data-s=leggo] #cChiudi,
+#dCam[data-s=nocam] #cNat,
+#dCam[data-s=nocam] #cChiudi,
+#dCam[data-s=esito] #cBot > button:not(#cScatta):not(#cChiudi):not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#dCam:not([data-s=vivo]) #cDi {
+  display: none;
+}
+#dCam[data-s=esito] #cBot > button {
+  flex: 1 1 40%;
+  min-height: 50px;
+}
+#cScatta {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  padding: 0;
+  background: #fff;
+  border: 0;
+  box-shadow: inset 0 0 0 5px var(--ink), 0 0 0 4px #fff;
+  margin: 6px;
+}
+#cScatta:disabled {
+  opacity: .35;
+}
+#dCam[data-s=vivo] #cChiudi {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+#dCam[data-s=leggo] #cMsg::after {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 10px;
+  vertical-align: -2px;
+  border: 3px solid #fff5;
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: rota .8s linear infinite;
+}
+@keyframes rota {
+  to {
+    transform: rotate(1turn);
+  }
+}
+#dCam.flash #cVis {
+  opacity: .35;
+}
+@media (min-aspect-ratio: 1/1) {
+  #dCam[open] {
+    flex-direction: row;
+  }
+  #cBar {
+    width: min(38%, 360px);
+    overflow: auto;
+    align-self: stretch;
+  }
+  #cChi {
+    flex-wrap: wrap;
+  }
+}
 #toast {
   position: fixed;
   left: 50%;
@@ -1870,6 +2031,7 @@ dialog::backdrop {
   z-index: 20;
 }
 </style>
+<dialog id="dCam" tabindex="-1" autofocus aria-label="Scatta le cartelle"><div id="cVis"><video id="cV" playsinline muted autoplay></video><div id="cFoto"></div></div><div id="cBar"><p id="cMsg" role="status"></p><div id="cDi"><input id="cNome" maxlength="30" placeholder="Di chi sono?" aria-label="Nome del giocatore" autocomplete="off"><div id="cChi" role="group" aria-label="Scegli il giocatore"></div></div><div id="cBot"><button id="cScatta" type="button" aria-label="Scatta"></button><label id="cNat" class="foto oro">Apri la fotocamera<input type="file" id="fScatto" accept="image/*" capture="environment"></label><button id="cVedi" type="button" class="oro" hidden></button><button id="cAltro" type="button">Altro giocatore</button><button id="cAncora" type="button">Altre cartelle</button><button id="cAnn" type="button" class="nudo">Togli queste</button><button id="cFine" type="button">Fatto</button><button id="cChiudi" type="button">Chiudi</button></div></div></dialog>
 <dialog id="dEd" aria-labelledby="edTit"><div class="dc"><h2 id="edTit">Controlla i numeri</h2><p id="edSub"></p><div id="foto"></div><label id="edDi">Di chi sono<input id="edNome" class="enome" maxlength="30" placeholder="Nome del giocatore"></label><div id="edChi" role="group" aria-label="Scegli il giocatore"></div><div id="edLista"></div><button id="edPiu" type="button">Altra cartella</button></div><div class="fine"><button id="edOk" class="oro">Metti in gioco</button><button id="edNo" class="nudo">Annulla</button></div></dialog>
 <dialog id="dVinci" aria-labelledby="vTit"><div class="dc"><h2 id="vTit"></h2><p id="vSub"></p><p id="vRima"></p><div id="vPista" hidden aria-hidden="true"></div><div id="vLista"></div></div><div class="fine"><button id="vOk" class="oro">Continua</button><button id="vNuova" class="oro" hidden>Gioca un'altra partita</button></div></dialog>
 <dialog id="dOpz" aria-labelledby="oTit"><div class="dc opz"><h2 id="oTit">Opzioni</h2>
@@ -1893,10 +2055,10 @@ dialog::backdrop {
 <div id="tvStrato" hidden><div id="tvInv"><div class="qr" id="tvQr"></div><div><h2>Prendi il telefono</h2><p>Apri la fotocamera e inquadra il codice.<br>Dal telefono metti i giocatori e fotografi le cartelle.</p><p class="cod" id="tvCod"></p><p id="tvTel"></p></div></div><div id="tvAng" hidden><div class="qr" id="tvQr2"></div><div><b id="tvCod2"></b><span id="tvTel2"></span></div></div><p id="tvOk" hidden>Premi OK per accendere la voce</p></div>
 <dialog id="dSi" aria-labelledby="sTit"><div class="dc"><h2 id="sTit"></h2><p id="sTxt"></p></div><div class="fine"><button id="sOk" class="oro"></button><button id="sNo" class="nudo">No, torna indietro</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="regole.js?v=531b8e8c"></script>
-<script src="qr.js?v=531b8e8c"></script>
-<script src="filo.js?v=531b8e8c"></script>
-<script src="cielo.js?v=531b8e8c"></script>
-<script src="gioco.js?v=531b8e8c"></script>
+<script src="regole.js?v=9944fdb9"></script>
+<script src="qr.js?v=9944fdb9"></script>
+<script src="filo.js?v=9944fdb9"></script>
+<script src="cielo.js?v=9944fdb9"></script>
+<script src="gioco.js?v=9944fdb9"></script>
 </body>
 </html>
