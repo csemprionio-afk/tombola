@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#130a33">
 <link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png"><link rel="manifest" href="app.json">
-<script src="vecchi.js?v=0815d55d"></script>
+<script src="vecchi.js?v=2a4ef0f2"></script>
 <style>@font-face {
   font-family: "Unbounded";
   font-weight: 800;
@@ -699,6 +699,76 @@ header button {
 #garaL .quasi small {
   font-weight: 800;
   color: #ff9dab;
+}
+#garaL q {
+  quotes: none;
+  color: var(--giallo);
+  font-size: .86em;
+}
+#sfida {
+  background: var(--giallo);
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+#sfida h3 {
+  font: 800 18px/1.15 var(--num);
+  letter-spacing: -.03em;
+  margin: 0 0 10px;
+}
+#sfida small {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 8px;
+}
+#sfida .du {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+#sfida .du .ava {
+  width: 60px;
+  height: 60px;
+  font-size: 20px;
+}
+#sfida .du b {
+  font-weight: 800;
+}
+#sfida .sq {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#sfida .sq p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  max-width: none;
+}
+#sfida .sq .ava {
+  width: 32px;
+  height: 32px;
+  font-size: 11px;
+  border-width: 2px;
+}
+#sfida .persa {
+  opacity: .35;
+}
+#sfida .vinta .ava {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+#sfida:not(.fatta) .du span {
+  animation: ride .7s ease-in-out infinite;
+}
+#sfida:not(.fatta) .du span:last-child {
+  animation-delay: .35s;
 }
 #numeri {
   margin-bottom: 22px;
@@ -1694,6 +1764,73 @@ dialog::backdrop {
 .tv #listaPremi small {
   display: none !important;
 }
+.tv #garaL.sei {
+  gap: .9vh 1.6vw;
+}
+.tv #garaL.tre {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1vh 1vw;
+}
+.tv #garaL.tre li {
+  grid-template-columns: 2vw minmax(0, 1fr) auto;
+  gap: .45vw;
+}
+.tv #garaL.tre .ava {
+  width: 2vw;
+  height: 2vw;
+  font-size: .75vw;
+}
+.tv #garaL.tre b {
+  font-size: 1vw;
+}
+.tv #garaL.tre strong {
+  font-size: 1.1vw;
+  min-width: 3.2vw;
+}
+.tv #garaL.tre small {
+  font-size: .78vw;
+}
+.tv:not(.piatto) #sfida {
+  position: fixed;
+  left: 49.6vw;
+  top: 3vh;
+  width: 11.6vw;
+  padding: 1.4vh .7vw;
+  margin: 0;
+  z-index: 3;
+  border-radius: 1vw;
+}
+.tv #sfida h3 {
+  font-size: 1.15vw;
+  margin-bottom: 1vh;
+}
+.tv #sfida small {
+  font-size: .95vw;
+  margin-top: 1vh;
+}
+.tv #sfida .du {
+  gap: .4vw;
+}
+.tv #sfida .du .ava {
+  width: 3.2vw;
+  height: 3.2vw;
+  font-size: 1.05vw;
+}
+.tv #sfida .du b,
+.tv #sfida .sq b {
+  font-size: .95vw;
+}
+.tv #sfida .sq {
+  gap: .5vw;
+}
+.tv #sfida .sq p {
+  gap: .3vw;
+}
+.tv #sfida .sq .ava {
+  width: 2.1vw;
+  height: 2.1vw;
+  font-size: .72vw;
+}
 .tv #numeri {
   margin-bottom: 2vh;
 }
@@ -2371,7 +2508,7 @@ dialog::backdrop {
 <div id="chiamata" aria-live="polite"><b id="cNum"></b><span id="cTxt">Tutto pronto: si comincia?</span></div></div>
 <div id="dock"><b id="chip" hidden></b><button id="estrai" class="oro">Estrai</button><button id="auto" aria-pressed="false">Auto</button><button id="ripeti">Ripeti</button><button id="annulla">Annulla</button></div>
 
-<section id="premi" class="band" aria-label="Premi"><div id="gara" hidden><h2 id="garaT"></h2><p id="garaS"></p><ul id="garaL"></ul></div><div id="numeri" hidden></div><div id="listaPremi"></div><div id="vetrina"></div></section>
+<section id="premi" class="band" aria-label="Premi"><div id="gara" hidden><h2 id="garaT"></h2><p id="garaS"></p><ul id="garaL"></ul></div><div id="numeri" hidden></div><div id="sfida" hidden aria-live="polite"></div><div id="listaPremi"></div><div id="vetrina"></div></section>
 
 <section id="partecipanti" class="band"><h2>Chi gioca</h2>
 <form id="nuovo" autocomplete="off"><div class="riga1"><label class="avaB"><span class="ava" id="visoP" style="--foglio:#ffc9d2">Foto</span><input type="file" id="fViso" accept="image/*" aria-label="Foto del giocatore"></label><input id="nome" maxlength="30" placeholder="Nome" aria-label="Nome del giocatore"><button class="oro">Aggiungi</button></div><button type="button" id="bScatta" class="oro grande">Scatta le cartelle</button><label class="foto">Foto già fatta<input type="file" id="fFoto" accept="image/*" multiple></label><button type="button" id="bMano">Scrivi i numeri</button><button type="button" id="bCaso">Cartella a caso</button></form>
@@ -2390,6 +2527,7 @@ dialog::backdrop {
 <p class="spiega">«Poco» dice i numeri e chi vince. «Solo numeri» dice i numeri e basta.</p>
 <label class="largo">Chi presenta<span class="due"><select id="oTono"><option value="uomo">Presentatore</option><option value="donna">Presentatrice</option></select><button type="button" id="oSenti">Senti</button></span></label>
 <label>Probabilità in diretta e suspense<input type="checkbox" id="oStat"></label>
+<label>Sfide lampo con le stelle<input type="checkbox" id="oSfide"></label>
 <label>Battute su chi ha il numero<input type="checkbox" id="oRim"></label>
 <label>Presenta i giocatori a ogni partita<input type="checkbox" id="oPres"></label>
 <label>Sfottò fra i giocatori<input type="checkbox" id="oSfo"></label>
@@ -2406,10 +2544,10 @@ dialog::backdrop {
 <div id="tvStrato" hidden><div id="tvInv"><div class="qr" id="tvQr"></div><div><h2>Prendi il telefono</h2><p>Apri la fotocamera e inquadra il codice.<br>Dal telefono metti i giocatori e fotografi le cartelle.</p><p class="cod" id="tvCod"></p><p id="tvTel"></p></div></div><div id="tvAng" hidden><div class="qr" id="tvQr2"></div><div><b id="tvCod2"></b><span id="tvTel2"></span></div></div><p id="tvOk" hidden>Premi OK per accendere la voce</p></div>
 <dialog id="dSi" aria-labelledby="sTit"><div class="dc"><h2 id="sTit"></h2><p id="sTxt"></p></div><div class="fine"><button id="sOk" class="oro"></button><button id="sNo" class="nudo">No, torna indietro</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="regole.js?v=0815d55d"></script>
-<script src="qr.js?v=0815d55d"></script>
-<script src="filo.js?v=0815d55d"></script>
-<script src="cielo.js?v=0815d55d"></script>
-<script src="gioco.js?v=0815d55d"></script>
+<script src="regole.js?v=2a4ef0f2"></script>
+<script src="qr.js?v=2a4ef0f2"></script>
+<script src="filo.js?v=2a4ef0f2"></script>
+<script src="cielo.js?v=2a4ef0f2"></script>
+<script src="gioco.js?v=2a4ef0f2"></script>
 </body>
 </html>
