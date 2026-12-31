@@ -22,6 +22,7 @@ var _a;
       return false;
     });
     for (const k in s.opz) if (typeof ((_a2 = x.opz) == null ? void 0 : _a2[k]) === typeof s.opz[k]) s.opz[k] = x.opz[k];
+    if (Array.isArray(x.albo)) s.albo = x.albo.filter((a) => a && a.t > Date.now() - 16 * 36e5 && Array.isArray(a.p)).slice(-40).map((a) => ({ t: +a.t, p: a.p.filter((q) => Array.isArray(q) && Array.isArray(q[1])).map((q) => [String(q[0]), q[1].map(String)]) }));
     s.seq = Number.isInteger(x.seq) ? x.seq : 9999;
     if (x.rima && x.rima.n === s.estratti.at(-1) && Array.isArray(x.rima.voce) && !x.rima.voce.some((k) => String(k).startsWith("r_"))) s.rima = { n: x.rima.n, g: String(x.rima.g), testo: String(x.rima.testo), voce: x.rima.voce };
     if (s.opz.tono !== "donna") s.opz.tono = "uomo";
@@ -139,13 +140,8 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
       }
       el.textContent = t;
     }
-    const gara = prossimo && !finita() ? inGioco().filter((g) => g.cartelle.length).map((g) => [g, Regole.manca(g, prossimo, usciti, piene)]).filter((x) => x[1] < 99).sort((a, b) => a[1] - b[1]) : [];
-    $("gara").hidden = !gara.length;
-    if (gara.length) {
-      $("garaT").textContent = `Chi è più vicino ${prossimo.art}`;
-      const suoi = ultimoNuovo ? new Set(S.gioc.filter((g) => g.cartelle.some((c) => c.righe.flat().includes(ult))).map((g) => g.id)) : null;
-      $("garaL").innerHTML = gara.map(([g, m]) => `<li class="${m === 1 ? "quasi" : ""}${(suoi == null ? void 0 : suoi.has(g.id)) ? " salta" : ""}">${ava(g)}<b>${esc(g.nome)}</b><span>${m === 1 ? "manca 1" : "mancano " + m}</span></li>`).join("");
-    }
+    disegnaCorsa2(prossimo, usciti, piene, ultimoNuovo, ult);
+    disegnaNumeri2();
     const M = montepremi();
     $("listaPremi").innerHTML = P.map((p, i) => {
       const w = vinte[i];
@@ -175,6 +171,181 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
         Rete.vetrina(l.length ? scegli(l).id : void 0);
       } else Rete.vetrina();
     }
+  }, quote2 = function(premio, estratti = S.estratti, giri = 1500) {
+    const p = Regole.premi(true).find((x) => x.id === premio), piene = premio === "tombolino" ? pieneOra() : null;
+    const k = JSON.stringify([premio, giri, estratti, S.gioc.map((g) => [g.id, g.cartelle.map((c) => c.righe)])]);
+    if (!serbo.has(k)) {
+      if (serbo.size > 12) serbo.delete(serbo.keys().next().value);
+      serbo.set(k, Regole.probabilita(S.gioc, estratti, p, piene, giri));
+    }
+    return serbo.get(k);
+  }, prossimoColpo2 = function(p, usciti, piene) {
+    const d = Regole.decisivi(inGioco(), p, usciti, piene), n = [...d.keys()].sort((a, b) => a - b), x = n.length / (90 - usciti.size), nome = p.nome.toLowerCase();
+    return { n, x, testo: !n.length ? "" : n.length < 4 ? `Con ${oppure(n.map(con))} è ${nome}!` : `${n.length} numeri su ${90 - usciti.size} fanno ${nome}!` };
+  }, disegnaCorsa2 = function(p, usciti, piene, nuovo, ult) {
+    var _a2;
+    const G = p && !finita() ? inGioco().filter((g) => g.cartelle.length) : [];
+    $("gara").hidden = !G.length;
+    if (!G.length) {
+      $("garaL").innerHTML = "";
+      righeC.clear();
+      return;
+    }
+    const st = S.opz.stat && G.length > 1, Q = st ? quote2(p.id) : {}, T = st && p.k < 15 ? quote2("tombola") : null, tv = ruolo === "tv";
+    if (st && (passo.chi !== p.id || passo.n !== S.estratti.length)) passo = { chi: p.id, n: S.estratti.length, prima: passo.chi === p.id && passo.n === S.estratti.length - 1 ? passo.ora : null, ora: Q };
+    $("garaT").textContent = `Corsa ${p.art}`;
+    const c = st ? prossimoColpo2(p, usciti, piene) : null;
+    $("garaS").textContent = (c == null ? void 0 : c.n.length) ? `${c.testo} ${pc(c.x)[0] === "m" ? "Meno di 1%" : pc(c.x)} al prossimo numero.` : st ? "Chi ha più probabilità di vincere." : "";
+    if (T && tv) {
+      const f = [...G].sort((a, b) => T[b.id] - T[a.id])[0];
+      $("garaS").textContent += ` In testa per la tombola: ${f.nome}, ${pc(T[f.id])}.`;
+    }
+    let l = G.map((g) => {
+      var _a3;
+      return { g, m: Regole.manca(g, p, usciti, piene), q: (_a3 = Q[g.id]) != null ? _a3 : 0, t: T == null ? void 0 : T[g.id] };
+    }).filter((x) => x.m < 99).sort((a, b) => b.q - a.q || a.m - b.m);
+    const tutti = l.length;
+    if (tv) l = l.slice(0, 10);
+    const ul = $("garaL"), dove = new Map([...righeC].map(([id, e]) => [id, e.getBoundingClientRect()])), suoi = nuovo ? new Set(S.gioc.filter((g) => g.cartelle.some((c2) => c2.righe.flat().includes(ult))).map((g) => g.id)) : null, mx = Math.max(...l.map((x) => x.q), 0.01);
+    ul.className = (l.length > 4 ? "due" : "") + (st ? "" : " senza");
+    for (const [id, e] of righeC) if (!l.some((x) => x.g.id === id)) {
+      e.remove();
+      righeC.delete(id);
+    }
+    for (const { g, m, q, t } of l) {
+      let e = righeC.get(g.id);
+      if (!e || !e.isConnected) {
+        e = document.createElement("li");
+        e.innerHTML = '<span class="av"></span><div class="cor"><p><b></b><small></small></p><i><u></u></i></div><strong></strong>';
+        righeC.set(g.id, e);
+      }
+      const a = ava(g);
+      if (e._a !== a) {
+        e._a = a;
+        e.querySelector(".av").innerHTML = a;
+      }
+      e.style.setProperty("--foglio", foglioDi(g.id));
+      e.querySelector("b").textContent = g.nome;
+      e.querySelector("small").textContent = (m === 1 ? "manca 1" : "mancano " + m) + (t === void 0 || tv ? "" : `, tombola ${pcC(t)}`);
+      const prima = (_a2 = passo.prima) == null ? void 0 : _a2[g.id], v = prima === void 0 ? 0 : q - prima, su = v >= 0.02 ? "su" : v <= -0.02 ? "giu" : "";
+      e.querySelector("u").style.width = Math.max(2, q / mx * 100) + "%";
+      e.querySelector("strong").innerHTML = st ? `${esc(pcC(q))}${su ? `<em class="${su}" aria-label="${su === "su" ? "in salita" : "in discesa"}"></em>` : ""}` : "";
+      e.className = (m === 1 ? "quasi" : "") + ((suoi == null ? void 0 : suoi.has(g.id)) ? " salta" : "");
+      ul.append(e);
+    }
+    if (nuovo && !calmo) for (const [id, e] of righeC) {
+      const a = dove.get(id);
+      if (!a || !e.animate) continue;
+      const b = e.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 700, easing: "cubic-bezier(.3,1.2,.4,1)" });
+    }
+  }, storia2 = function() {
+    const k = JSON.stringify([S.estratti, S.gioc.map((g) => [g.id, g.cartelle.map((c) => c.righe)])]);
+    if (film.k === k) return film.p;
+    const w = vinte.find((x) => x.premio === "tombola"), fine = w ? w.i : S.estratti.length, E = [...S.estratti], G = S.gioc.map((g) => ({ id: g.id, cartelle: g.cartelle })), T = Regole.premi(false)[4];
+    film = { k, p: (async () => {
+      const o = [];
+      for (let i = Math.min(5, fine); i <= fine; i++) {
+        o.push([i, Regole.probabilita(G, E.slice(0, i), T, null, 400)]);
+        if (i % 4 === 0) await attendi(0);
+      }
+      return o;
+    })() };
+    return film.p;
+  }, rimonta2 = function(st, w) {
+    const id = w.v[0].g, n = S.gioc.filter((g) => g.cartelle.length).length, l = st.filter((x) => x[0] >= 25 && x[0] < w.i);
+    if (n < 3 || !l.length || new Set(w.v.map((x) => x.g)).size > 1) return null;
+    const m = l.reduce((a, b) => {
+      var _a2, _b;
+      return ((_a2 = b[1][id]) != null ? _a2 : 1) < ((_b = a[1][id]) != null ? _b : 1) ? b : a;
+    });
+    return m[1][id] <= 0.5 / n ? { n: m[0], q: m[1][id] } : null;
+  }, classifica2 = function() {
+    var _a2;
+    const m = /* @__PURE__ */ new Map();
+    for (const a of [...S.albo.map((a2) => a2.p), vinte.map((w) => [w.premio, nomiDi(w)])]) for (const [, chi] of a) for (const x of chi) m.set(x, ((_a2 = m.get(x)) != null ? _a2 : 0) + 1);
+    return [...m].sort((a, b) => b[1] - a[1]);
+  }, disegnaNumeri2 = function() {
+    const el = $("numeri"), w = vinte.find((x) => x.premio === "tombola");
+    if (!finita() || !w || !S.opz.stat || S.gioc.filter((g) => g.cartelle.length).length < 2) {
+      el.hidden = true;
+      disegnato = "";
+      return;
+    }
+    const k = JSON.stringify([S.estratti, S.gioc.map((g) => [g.nome, g.cartelle.length]), S.albo.length]);
+    if (disegnato === k && !el.hidden) return;
+    disegnato = k;
+    storia2().then((st) => {
+      var _a2;
+      if (disegnato !== k || !finita()) return;
+      const G = S.gioc.filter((g) => g.cartelle.length), ids = [...new Set(w.v.map((x) => x.g))], us = new Set(S.estratti.slice(0, w.i + 1)), T = Regole.premi(false)[4];
+      let capo = "", giri = 0;
+      const testa = {};
+      for (const [i, q] of st) {
+        const o = G.map((g) => g.id).sort((a, b) => q[b] - q[a]);
+        if (!capo) capo = o[0];
+        else if (o[0] !== capo && q[o[0]] - q[capo] > 0.03) {
+          capo = o[0];
+          giri++;
+        }
+        testa[capo] = ((_a2 = testa[capo]) != null ? _a2 : 0) + 1;
+      }
+      const primo = Object.entries(testa).sort((a, b) => b[1] - a[1])[0], nomeG = (id) => {
+        var _a3, _b;
+        return (_b = (_a3 = G.find((g) => g.id === id)) == null ? void 0 : _a3.nome) != null ? _b : "";
+      }, r = rimonta2(st, w), resto = G.filter((g) => !ids.includes(g.id)).map((g) => [g, Regole.manca(g, T, us, /* @__PURE__ */ new Set())]).sort((a, b) => a[1] - b[1]), vicini = resto.filter((x) => {
+        var _a3;
+        return x[1] === ((_a3 = resto[0]) == null ? void 0 : _a3[1]);
+      }).map((x) => x[0].nome);
+      const fatti = [[`${w.i + 1}`, "numeri usciti per la tombola"], [`${giri}`, giri === 1 ? "cambio in testa" : "cambi in testa"], primo && [nomeG(primo[0]), `in testa più a lungo, per ${primo[1]} ${primo[1] === 1 ? "numero" : "numeri"}`], r ? [pc(r.q), `la probabilità di ${nomeG(ids[0])} dopo ${r.n} numeri: che rimonta!`] : null, vicini.length ? [elenco(vicini.slice(0, 4)), resto[0][1] === 1 ? vicini.length > 1 ? "a un solo numero dalla tombola" : "a un solo numero dalla tombola" : `ancora ${resto[0][1]} numeri alla tombola`] : null].filter(Boolean);
+      const L = 600, H = 210, x0 = st[0][0], x1 = Math.max(x0 + 1, w.i + 1), mx = Math.min(1, Math.max(0.3, ...st.flatMap(([, q]) => Object.values(q)))), X = (i) => 40 + (i - x0) / (x1 - x0) * (L - 50), Y = (q) => H - 26 - q / mx * (H - 40);
+      const linea = (g) => {
+        const P = st.map(([i, q]) => {
+          var _a3;
+          return [i, (_a3 = q[g.id]) != null ? _a3 : 0];
+        });
+        P.push([w.i + 1, ids.includes(g.id) ? Math.min(mx, 1 / ids.length) : 0]);
+        return `<path d="M${P.map(([i, q]) => X(i).toFixed(1) + " " + Y(q).toFixed(1)).join("L")}" fill="none" stroke="${foglioDi(g.id)}" stroke-width="${ids.includes(g.id) ? 6 : 2.5}" stroke-linejoin="round" stroke-linecap="round" opacity="${ids.includes(g.id) ? 1 : 0.8}"/>`;
+      };
+      const assi = [0, 0.5, 1].map((f) => f * mx).map((q) => `<line x1="40" x2="${L - 8}" y1="${Y(q)}" y2="${Y(q)}" stroke="#fff" opacity=".16"/><text x="34" y="${Y(q) + 5}" text-anchor="end">${Math.round(q * 100)}%</text>`).join("") + `<text x="40" y="${H - 4}">${x0} numeri</text><text x="${L - 8}" y="${H - 4}" text-anchor="end">${w.i + 1} numeri</text>`;
+      const cl = classifica2(), quante = S.albo.length + 1;
+      el.innerHTML = `<h2>La partita in numeri</h2><div class="fatti">${fatti.map(([a, b]) => `<p><b>${esc(a)}</b><span>${esc(b)}</span></p>`).join("")}</div><h3>Chi era favorito per la tombola</h3><svg viewBox="0 0 ${L} ${H}" role="img" aria-label="Andamento delle probabilità di fare tombola. Ha vinto ${esc(elenco(ids.map(nomeG)))}.">${assi}${[...G].sort((a, b) => ids.includes(a.id) - ids.includes(b.id)).map(linea).join("")}</svg><p class="leg">${G.map((g) => `<span class="${ids.includes(g.id) ? "vinc" : ""}" style="--foglio:${foglioDi(g.id)}">${esc(g.nome)}</span>`).join("")}</p>${quante > 1 ? `<h3>Classifica della serata, dopo ${quante} partite</h3><ol class="ser">${cl.slice(0, 8).map(([n, x]) => `<li><b>${esc(n)}</b> ${x} ${x === 1 ? "premio" : "premi"}</li>`).join("")}</ol>` : ""}`;
+      el.hidden = false;
+    });
+  }, teso2 = function() {
+    const p = Regole.premi(S.opz.tino)[vinte.length];
+    if (!S.opz.stat || !p || p.k < 5) return null;
+    const c = prossimoColpo2(p, new Set(S.estratti), pieneOra());
+    if (!c.n.length || p.k === 5 && c.x < 0.15) return null;
+    const k = `teso_${p.id}_${c.x >= 0.2 ? 2 : 1}`;
+    let voce = null;
+    if (p.k === 15 && tanto() && F.tensione && !avvisi.has(k)) {
+      avvisi.add(k);
+      voce = pesca2(F.tensione.t.map((t, j) => [t, "t_t" + j]))[1];
+    }
+    return { testo: c.testo, voce };
+  }, scossa2 = function() {
+    const G = S.gioc.filter((g) => g.cartelle.length), n = S.estratti.length;
+    if (!S.opz.stat || !F.tensione || G.length < 3 || n < 25 || finita() || vinte.some((w) => w.premio === "tombola")) return [];
+    const q = quote2("tombola"), o = G.sort((a2, b2) => q[b2.id] - q[a2.id]), [a, b] = o;
+    if (!capoT || !q[capoT]) {
+      capoT = a.id;
+      return [];
+    }
+    const cambio = a.id !== capoT && q[a.id] - q[capoT] > 0.04;
+    if (cambio) capoT = a.id;
+    if (n - ultimaScossa < 8) return [];
+    if (cambio && sorpassi < 3) {
+      sorpassi++;
+      ultimaScossa = n;
+      return [() => primoPiano2(a.id, `Sorpasso! ${a.nome} adesso ha il ${pc(q[a.id])} per la tombola!`), pesca2(F.tensione.s.map((t, j) => [t, "t_s" + j]))[1], viaPrimoPiano2];
+    }
+    if (vinte.length === 4 && !avvisi.has("testa") && q[b.id] > 0.2 && q[a.id] - q[b.id] < 0.04) {
+      avvisi.add("testa");
+      ultimaScossa = n;
+      return [() => primoPiano2(a.id, `${a.nome} ${pc(q[a.id])}, ${b.nome} ${pc(q[b.id])}: testa a testa!`, 0, b), pesca2(F.tensione.p.map((t, j) => [t, "t_p" + j]))[1], viaPrimoPiano2];
+    }
+    return [];
   }, bottoni2 = function() {
     const f = finita();
     $("estrai").textContent = f ? "Nuova partita" : "Estrai";
@@ -202,6 +373,12 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
     if (t.length || q.length) {
       zitto = 0;
       return q.length ? q : tardiDetti < 2 && Regole.caso(2) ? (tardiDetti++, t) : [t[0], () => attendi(1700), viaPrimoPiano2];
+    }
+    const sc = scossa2();
+    if (sc.length) {
+      zitto = 0;
+      ultimoTipo = "scossa";
+      return sc;
     }
     if (n === 67) {
       zitto = 0;
@@ -289,6 +466,10 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
     if (ruolo === "tel") return Rete.cmd(nuove ? "nuove" : "rivincita");
     ferma2();
     Audio3.zitto();
+    if (vinte.length) S.albo = [...S.albo, { t: Date.now(), p: vinte.map((w) => [w.premio, nomiDi(w)]) }].slice(-40);
+    capoT = null;
+    sorpassi = 0;
+    ultimaScossa = -99;
     S.estratti = [];
     S.rima = null;
     detti = {};
@@ -427,7 +608,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     Rete.avvia();
     Auguri.avvia();
   };
-  var sano = sano2, toast = toast2, pesca = pesca2, creaRima = creaRima2, voceVincita = voceVincita2, sfotto = sfotto2, fattoDopo = fattoDopo2, tardi = tardi2, primoPiano = primoPiano2, viaPrimoPiano = viaPrimoPiano2, disegnaGiocatori = disegnaGiocatori2, aggiorna = aggiorna2, bottoni = bottoni2, cambiato = cambiato2, commento = commento2, quasi = quasi2, ferma = ferma2, apri = apri2, chiedi = chiedi2, chiediNuova = chiediNuova2, ricomincia = ricomincia2, prossimoNome = prossimoNome2, mettiCartella = mettiCartella2, mostraViso = mostraViso2, dai = dai2, aCaso = aCaso2, apriEditor = apriEditor2, disegnaEditor = disegnaEditor2, valuta = valuta2, disegnaChi = disegnaChi2, raddrizza = raddrizza2, inserisci = inserisci2, avvia = avvia2;
+  var sano = sano2, toast = toast2, pesca = pesca2, creaRima = creaRima2, voceVincita = voceVincita2, sfotto = sfotto2, fattoDopo = fattoDopo2, tardi = tardi2, primoPiano = primoPiano2, viaPrimoPiano = viaPrimoPiano2, disegnaGiocatori = disegnaGiocatori2, aggiorna = aggiorna2, quote = quote2, prossimoColpo = prossimoColpo2, disegnaCorsa = disegnaCorsa2, storia = storia2, rimonta = rimonta2, classifica = classifica2, disegnaNumeri = disegnaNumeri2, teso = teso2, scossa = scossa2, bottoni = bottoni2, cambiato = cambiato2, commento = commento2, quasi = quasi2, ferma = ferma2, apri = apri2, chiedi = chiedi2, chiediNuova = chiediNuova2, ricomincia = ricomincia2, prossimoNome = prossimoNome2, mettiCartella = mettiCartella2, mostraViso = mostraViso2, dai = dai2, aCaso = aCaso2, apriEditor = apriEditor2, disegnaEditor = disegnaEditor2, valuta = valuta2, disegnaChi = disegnaChi2, raddrizza = raddrizza2, inserisci = inserisci2, avvia = avvia2;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const euro = (c) => (c / 100).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
@@ -437,7 +618,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
   const TINTE = ["#ff5468", "#3d8bff", "#ffc83d", "#23c79a", "#a45cff", "#ff8a2a"], blocco = (n) => Math.floor((n - 1) / 30) * 2 + ((n - 1) % 10 > 4 ? 1 : 0), tinta = (i) => `--t:${TINTE[i]};--i:${i === 0 || i === 1 || i === 4 ? "#fff" : "#170b38"}`, coloreN = (n) => tinta(blocco(n));
   const FOTO_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
   const CHIAVE = "tombola-3d-v1";
-  const vuoto = () => ({ gioc: [], estratti: [], opz: { sec: 7, voce: true, tono: "uomo", parla: "tanto", rime: true, sfotti: true, ride: true, pres: true, musica: true, suoni: true, tino: false, prezzo: 0 }, seq: 1, bozza: null, rima: null });
+  const vuoto = () => ({ gioc: [], estratti: [], opz: { sec: 7, voce: true, tono: "uomo", parla: "tanto", rime: true, sfotti: true, ride: true, pres: true, musica: true, suoni: true, tino: false, prezzo: 0, stat: true }, albo: [], seq: 1, bozza: null, rima: null });
   const tanto = () => S.opz.parla === "tanto";
   let S = vuoto(), vinte = [], occupato = false, autoOn = false, autoT = 0, scena = null;
   let ruolo = "";
@@ -553,7 +734,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
           continue;
         }
         if (!ctx || ctx.state !== "running" || !dove(k)) {
-          if (!/^[nasv]/.test(k)) await attendi(k === "v_six" || k[0] === "j" ? 3e3 : 1800);
+          if (!/^[nasvt]/.test(k)) await attendi(k === "v_six" || k[0] === "j" ? 3e3 : 1800);
           continue;
         }
         let b;
@@ -562,7 +743,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
             throw 0;
           })]);
         } catch {
-          if (!/^[nasv]/.test(k)) await attendi(1800);
+          if (!/^[nasvt]/.test(k)) await attendi(1800);
           continue;
         }
         if (t !== turno) return;
@@ -605,6 +786,22 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
         g.gain.value = 0.25 + Math.random() * 0.4;
         s.connect(f).connect(g).connect(ctx.destination);
         s.start(T + i * 0.034 + Math.random() * 0.02);
+      }
+    }
+    function cuore() {
+      if (ruolo === "tel" || !puo()) return;
+      const T = ctx.currentTime + 0.05;
+      for (let i = 0; i < 4; i++) for (const [d, v] of [[0, 0.75], [0.2, 0.5]]) {
+        const o = ctx.createOscillator(), g = ctx.createGain(), t = T + i * 0.72 + d;
+        o.type = "triangle";
+        o.frequency.setValueAtTime(120, t);
+        o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+        g.gain.setValueAtTime(1e-4, t);
+        g.gain.exponentialRampToValueAtTime(v * (parlando ? 0.4 : 1), t + 0.015);
+        g.gain.exponentialRampToValueAtTime(1e-4, t + 0.24);
+        o.connect(g).connect(ctx.destination);
+        o.start(t);
+        o.stop(t + 0.26);
       }
     }
     function festa(liv, qui) {
@@ -665,7 +862,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
       parlando = si;
       if (disco) disco.v.gain.setTargetAtTime(si ? disco.vol * 0.3 : disco.vol, ctx.currentTime, 0.12);
     };
-    return { sblocca, parla, prepara: prepara2, bpm: (i) => BRANI[i].bpm, ha: (k) => !!dove(k), acceso: () => (ctx == null ? void 0 : ctx.state) === "running", zitto: zitto2, scuoti, festa, musica, fermaMusica, dormi: () => {
+    return { sblocca, parla, prepara: prepara2, bpm: (i) => BRANI[i].bpm, ha: (k) => !!dove(k), acceso: () => (ctx == null ? void 0 : ctx.state) === "running", zitto: zitto2, scuoti, cuore, festa, musica, fermaMusica, dormi: () => {
       var _a2;
       try {
         (_a2 = ctx == null ? void 0 : ctx.suspend) == null ? void 0 : _a2.call(ctx).catch(() => {
@@ -714,6 +911,15 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
   const ava = (g, c = "") => `<span class="ava ${c}" style="--foglio:${foglioDi(g.id)}">${g.foto ? `<img src="${g.foto}" alt="">` : esc(iniziali(g.nome))}</span>`;
   const foglioDi = (id) => FOGLI[Math.max(0, S.gioc.findIndex((g) => g.id === id)) % FOGLI.length];
   const celle = (c, rv) => c.righe.map((r, i) => Regole.disponi(r).map((n) => n === null ? '<i class="v"></i>' : `<i data-n="${n}" style="${coloreN(n)}"${rv === i || rv === "tutte" ? ' class="vinta"' : ""}>${n}</i>`).join("")).join("");
+  const pc = (x) => x < 5e-3 ? "meno di 1%" : x > 0.995 ? "più di 99%" : Math.round(x * 100) + "%";
+  const pcC = (x) => x < 5e-3 ? "<1%" : x > 0.995 ? ">99%" : Math.round(x * 100) + "%";
+  const oppure = (a) => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " o " + a.at(-1);
+  const pieneOra = () => new Set(vinte.filter((w) => w.v[0].r === null).flatMap((w) => w.v.map((x) => x.c)));
+  let serbo = /* @__PURE__ */ new Map();
+  let righeC = /* @__PURE__ */ new Map(), passo = { chi: "", n: -1, prima: null, ora: null };
+  let film = { k: "", p: null };
+  let disegnato = "";
+  let capoT = null, sorpassi = 0, ultimaScossa = -99;
   const con = (n) => n === 1 || n === 8 || n === 11 || n > 79 && n < 90 ? "l'" + n : "il " + n;
   const maiu = (s) => s[0].toUpperCase() + s.slice(1);
   const nomiDi = (w) => [...new Set(w.v.map((x) => x.g))].map((id) => {
@@ -816,12 +1022,20 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
       for (let n2 = 1; n2 < 91; n2++) if (!usciti.has(n2)) dentro.push(n2);
       const n = dentro[Regole.caso(dentro.length)], primaV = vinte.length;
       Audio3.zitto();
-      Audio3.scuoti();
       $("cNum").textContent = "";
-      $("cTxt").textContent = "Rimescolo…";
+      const T = teso2();
+      if (T) {
+        document.documentElement.classList.add("teso");
+        $("cTxt").textContent = T.testo;
+        Audio3.cuore();
+        if (T.voce && S.opz.voce) await Promise.race([Audio3.parla(T.voce), attendi(6e3)]);
+        else await attendi(1300);
+      } else $("cTxt").textContent = "Rimescolo…";
+      Audio3.scuoti();
       const cera = scena;
       scena == null ? void 0 : scena.estrai(n);
       await attendi(scena && !calmo ? 1150 : 500);
+      document.documentElement.classList.remove("teso");
       S.estratti.push(n);
       S.rima = null;
       salva();
@@ -856,6 +1070,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
       salva();
       aggiorna2();
     } finally {
+      document.documentElement.classList.remove("teso");
       occupato = false;
       bottoni2();
     }
@@ -892,6 +1107,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     const altri = S.gioc.filter((x) => !ids.includes(x.id) && x.cartelle.length).slice(0, 12);
     $("vPista").innerHTML = altri.map((x, i) => `<span style="--d:${i % 4}">${ava(x)}</span>`).join("");
     $("vPista").hidden = !altri.length;
+    const st = p.id === "tombola" && S.opz.stat ? storia2() : null;
     viaPrimoPiano2();
     Cielo.raffica(p.k > 5 ? 22 : 10);
     scena == null ? void 0 : scena.festa(p.k, ids);
@@ -907,10 +1123,12 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     }
     apri2($("dVinci"));
     const vince = G.find((g) => g.id === ids[0]), perde = tanto() && S.opz.sfotti && Regole.caso(2) && ids.length === 1 && altri.length ? scegli(altri) : null, presa = perde && sfida(perde, vince);
-    if (presa) $("vRima").textContent = presa.testo;
-    if (S.opz.parla !== "numeri") Audio3.parla(...voceVincita2(p.id, ids), ...presa ? presa.voce : []);
+    const film2 = st && await Promise.race([st, attendi(2500)]), rim = film2 && rimonta2(film2, w);
+    if (rim) $("vRima").textContent = `Che rimonta! Dopo ${rim.n} numeri aveva ${rim.q < 5e-3 ? "meno dell’1%" : "solo il " + pc(rim.q)} di probabilità.`;
+    else if (presa) $("vRima").textContent = presa.testo;
+    if (S.opz.parla !== "numeri") Audio3.parla(...voceVincita2(p.id, ids), ...rim && tanto() && F.tensione ? [pesca2(F.tensione.r.map((t, j) => [t, "t_r" + j]))[1]] : presa ? presa.voce : []);
     if (ruolo === "tv") Rete.avvisa();
-    const daSolo = ruolo === "tv" ? setTimeout(() => $("dVinci").close(), fine ? 6e4 : 14e3) : 0;
+    const daSolo = ruolo === "tv" ? setTimeout(() => $("dVinci").close(), fine ? 3e4 : 14e3) : 0;
     await new Promise((r) => $("dVinci").addEventListener("close", r, { once: true }));
     clearTimeout(daSolo);
     Audio3.zitto();
@@ -1805,6 +2023,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     $("oSuo").checked = o.suoni;
     $("oTino").checked = o.tino;
     $("oPre").value = o.prezzo;
+    $("oStat").checked = o.stat;
     apri2($("dOpz"));
   };
   $("oSenti").onclick = () => {
@@ -1842,7 +2061,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     const p = Math.round((parseFloat(String($("oPre").value).replace(",", ".")) || 0) * 100) / 100;
     S.opz.parla = $("oParla").value;
     if (!tanto()) S.rima = null;
-    Object.assign(S.opz, { sec: +$("oSec").value || 7, tono: $("oTono").value === "donna" ? "donna" : "uomo", rime: $("oRim").checked, pres: $("oPres").checked, sfotti: $("oSfo").checked, ride: $("oRide").checked, musica: $("oMus").checked, suoni: $("oSuo").checked, tino: $("oTino").checked, prezzo: Math.min(100, Math.max(0, p)) });
+    Object.assign(S.opz, { sec: +$("oSec").value || 7, tono: $("oTono").value === "donna" ? "donna" : "uomo", rime: $("oRim").checked, pres: $("oPres").checked, sfotti: $("oSfo").checked, ride: $("oRide").checked, musica: $("oMus").checked, suoni: $("oSuo").checked, tino: $("oTino").checked, stat: $("oStat").checked, prezzo: Math.min(100, Math.max(0, p)) });
     cambiato2();
   });
   document.addEventListener("visibilitychange", () => {
@@ -2086,7 +2305,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     let fatti = [], coda = [], svT = 0, vetT = 0, vetI = 0;
     const ultimi = {};
     const collegati = () => [...telefoni.values()].filter((t) => Date.now() - t < 45e3).length;
-    const stato = () => ({ t: "stato", r: ++rev, avvio, s: { gioc: S.gioc.map(({ foto: foto2, ...g }) => ({ ...g, f: impronta(foto2) })), estratti: S.estratti, opz: S.opz, rima: S.rima }, auto: autoOn, occ: occupato, vinci: $("dVinci").open ? $("vTit").textContent : "", salta: !!presenta, visti: fatti.slice(-60) });
+    const stato = () => ({ t: "stato", r: ++rev, avvio, s: { gioc: S.gioc.map(({ foto: foto2, ...g }) => ({ ...g, f: impronta(foto2) })), estratti: S.estratti, opz: S.opz, rima: S.rima, albo: S.albo }, auto: autoOn, occ: occupato, vinci: $("dVinci").open ? $("vTit").textContent : "", salta: !!presenta, visti: fatti.slice(-60) });
     const avvisa = () => {
       if (ruolo !== "tv") return;
       clearTimeout(avvT);
@@ -2299,7 +2518,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
       tvRev = m.r;
       vivo = Date.now();
       attese = attese.filter((a) => !m.visti.includes(a.id));
-      const x = sano2({ gioc: m.s.gioc, estratti: m.s.estratti, opz: m.s.opz, rima: m.s.rima }), segnoP = JSON.stringify(S.gioc.map((g) => [g.id, corpo(g), impronta(g.foto)])), eraE = S.estratti.length, erano = vinte.length, partita = JSON.stringify([S.estratti, S.opz, S.rima]);
+      const x = sano2({ gioc: m.s.gioc, estratti: m.s.estratti, opz: m.s.opz, rima: m.s.rima, albo: m.s.albo }), segnoP = JSON.stringify(S.gioc.map((g) => [g.id, corpo(g), impronta(g.foto)])), eraE = S.estratti.length, erano = vinte.length, partita = JSON.stringify([S.estratti, S.opz, S.rima]);
       x.gioc.forEach((g, i) => {
         var _a3, _b2;
         const f = (_b2 = (_a3 = m.s.gioc.find((q) => String(q.id) === g.id)) == null ? void 0 : _a3.f) != null ? _b2 : "";
@@ -2584,7 +2803,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     document.documentElement.classList.add("piatto");
     $("attesa").hidden = true;
   };
-  import("./scena.js?v=19068cb9").then((m) => m.crea($("cv"), calmo)).then((s) => {
+  import("./scena.js?v=0815d55d").then((m) => m.crea($("cv"), calmo)).then((s) => {
     scena = s;
     $("attesa").hidden = true;
     disegnaGiocatori2();

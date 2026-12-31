@@ -45,6 +45,92 @@ const Regole = /* @__PURE__ */ (() => {
     }
     return m;
   }
+  function decisivi(giocatori, p, usciti, piene) {
+    const m = /* @__PURE__ */ new Map(), metti = (n, id) => {
+      if (!m.has(n)) m.set(n, /* @__PURE__ */ new Set());
+      m.get(n).add(id);
+    };
+    for (const g of giocatori) for (const c of g.cartelle) {
+      if (p.k === 15) {
+        if (piene.has(c.id)) continue;
+        const f = c.righe.flat().filter((n) => !usciti.has(n));
+        if (f.length === 1) metti(f[0], g.id);
+      } else for (const r of c.righe) {
+        const f = r.filter((n) => !usciti.has(n));
+        if (r.length - f.length === p.k - 1) f.forEach((n) => metti(n, g.id));
+      }
+    }
+    return m;
+  }
+  function probabilita(giocatori, estratti, p, piene, giri = 1500) {
+    const G = giocatori.filter((g) => g.cartelle.length), usciti = new Set(estratti), posto = new Uint8Array(91), resto = [];
+    for (let n = 1; n < 91; n++) if (!usciti.has(n)) resto.push(n);
+    let h = 2166136261;
+    const mesci = (x) => {
+      h = Math.imul(h ^ x, 16777619) >>> 0;
+    };
+    estratti.forEach(mesci);
+    mesci(p.k);
+    const file = [];
+    G.forEach((g, i) => g.cartelle.forEach((c) => {
+      if (p.k === 15) {
+        if (piene && piene.has(c.id)) return;
+        const f = c.righe.flat().filter((n) => !usciti.has(n));
+        f.forEach(mesci);
+        file.push([i, f.length, f]);
+      } else c.righe.forEach((r) => {
+        const f = r.filter((n) => !usciti.has(n)), manca2 = p.k - r.length + f.length;
+        f.forEach(mesci);
+        file.push([i, manca2, f]);
+      });
+    }));
+    const punti = new Float64Array(G.length), o = {};
+    if (!file.length || !resto.length) return o;
+    const caso32 = () => {
+      h = h + 1831565813 >>> 0;
+      let t = h;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+    const R = resto.length, tmp = [];
+    for (let z = 0; z < giri; z++) {
+      for (let i = R - 1; i >= 0; i--) {
+        const j = Math.floor(caso32() * (i + 1)), x = resto[j];
+        resto[j] = resto[i];
+        resto[i] = x;
+        posto[x] = i + 1;
+      }
+      let meglio = 99, chi = [];
+      for (const [g, k, f] of file) {
+        let t = 0;
+        if (k <= 0) t = 0;
+        else if (k === f.length) {
+          for (let i = 0; i < f.length; i++) {
+            const x = posto[f[i]];
+            if (x > t) {
+              t = x;
+              if (t > meglio) break;
+            }
+          }
+        } else {
+          tmp.length = 0;
+          for (let i = 0; i < f.length; i++) tmp.push(posto[f[i]]);
+          tmp.sort((a, b) => a - b);
+          t = tmp[k - 1];
+        }
+        if (t < meglio) {
+          meglio = t;
+          chi = [g];
+        } else if (t === meglio && !chi.includes(g)) chi.push(g);
+      }
+      for (const g of chi) punti[g] += 1 / chi.length;
+    }
+    G.forEach((g, i) => {
+      o[g.id] = punti[i] / giri;
+    });
+    return o;
+  }
   const colonna = (n) => n === 90 ? 8 : Math.floor(n / 10);
   function controlla(righe) {
     const err = [], celle = /* @__PURE__ */ new Set(), avv = [], visti = /* @__PURE__ */ new Map();
@@ -143,6 +229,6 @@ const Regole = /* @__PURE__ */ (() => {
     q[4] += tot - q.reduce((a, b) => a + b, 0);
     return { tot, quote: q };
   }
-  return { premi, tabellone, vincite, manca, controlla, disponi, caso, mescola, cartellaACaso, daFoto, montepremi };
+  return { premi, tabellone, vincite, manca, decisivi, probabilita, controlla, disponi, caso, mescola, cartellaACaso, daFoto, montepremi };
 })();
 if (typeof module !== "undefined") module.exports = Regole;
