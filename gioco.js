@@ -2584,7 +2584,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     document.documentElement.classList.add("piatto");
     $("attesa").hidden = true;
   };
-  import("./scena.js?v=2962e37d").then((m) => m.crea($("cv"), calmo)).then((s) => {
+  import("./scena.js?v=19068cb9").then((m) => m.crea($("cv"), calmo)).then((s) => {
     scena = s;
     $("attesa").hidden = true;
     disegnaGiocatori2();
