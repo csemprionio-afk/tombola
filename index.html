@@ -5,14 +5,14 @@
 <title>Tombola in 3D</title>
 <meta name="description" content="Tombola in 3D: chiama i numeri, legge le cartelle dalle foto e si gioca sulla TV con il telefono.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#b3121f">
+<meta name="theme-color" content="#130a33">
 <link rel="icon" href="icona.png"><link rel="apple-touch-icon" href="icona.png"><link rel="manifest" href="app.json">
-<script src="vecchi.js?v=9944fdb9"></script>
+<script src="vecchi.js?v=44a85057"></script>
 <style>@font-face {
-  font-family: "Bowlby One";
-  font-weight: 400;
+  font-family: "Unbounded";
+  font-weight: 800;
   font-display: swap;
-  src: url(caratteri/bowlby-one-latin-400-normal.woff2) format("woff2");
+  src: url(caratteri/unbounded-latin-800-normal.woff2) format("woff2");
 }
 @font-face {
   font-family: "Figtree";
@@ -28,40 +28,38 @@
 }
 @font-face {
   font-family: "Figtree";
+  font-weight: 700;
+  font-display: swap;
+  src: url(caratteri/figtree-latin-700-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Figtree";
   font-weight: 800;
   font-display: swap;
   src: url(caratteri/figtree-latin-800-normal.woff2) format("woff2");
 }
 </style>
 <style>:root {
-  color-scheme: light dark;
-  --rosso:#b3121f;
-  --scuro:#8d0c17;
-  --ink:#2b080c;
-  --giallo:#ffd02e;
-  --carta:#fff;
-  --sucarta:#2b080c;
-  --fagiolo:#74270f;
-  --num:"Bowlby One","Arial Black",sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: light dark;
-    --rosso:#5a0a13;
-    --scuro:#3d060c;
-    --ink:#2b080c;
-    --giallo:#ffd02e;
-    --carta:#2d060b;
-    --sucarta:#ffeceb;
-    --fagiolo:#74270f;
-    --num:"Bowlby One","Arial Black",sans-serif;
-  }
-}
-:root[data-theme=light] {
-  color-scheme: light;
-}
-:root[data-theme=dark] {
   color-scheme: dark;
+  --notte:#130a33;
+  --piano:#22144f;
+  --piano2:#35217a;
+  --linea:#4b3791;
+  --tenue:#cbbff2;
+  --rosso:#ff5468;
+  --scuro:#35217a;
+  --ink:#170b38;
+  --giallo:#ffc83d;
+  --carta:#22144f;
+  --sucarta:#ffffff;
+  --c1:#ff5468;
+  --c2:#3d8bff;
+  --c3:#ffc83d;
+  --c4:#23c79a;
+  --c5:#a45cff;
+  --c6:#ff8a2a;
+  --num:Unbounded,"Arial Black",sans-serif;
+  --r:18px;
 }
 * {
   box-sizing: border-box;
@@ -72,12 +70,13 @@
 }
 body {
   margin: 0;
-  background: var(--rosso);
+  background: var(--notte);
   color: #fff;
   font:
     16px/1.5 Figtree,
     system-ui,
     sans-serif;
+  overflow-x: hidden;
   overflow-x: clip;
 }
 h1,
@@ -89,11 +88,12 @@ p {
 h1,
 h2 {
   font-family: var(--num);
-  font-weight: 400;
-  line-height: 1.05;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -.02em;
 }
 h2 {
-  font-size: clamp(24px, 4vw, 34px);
+  font-size: clamp(22px, 3.4vw, 30px);
 }
 button,
 input,
@@ -102,17 +102,26 @@ select {
   color: inherit;
 }
 button {
-  min-height: 44px;
-  padding: 8px 16px;
+  min-height: 46px;
+  padding: 8px 18px;
   border: 0;
-  border-radius: 10px;
-  background: var(--scuro);
+  border-radius: 14px;
+  background: var(--piano2);
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  transition: transform .12s, filter .12s;
+}
+button:active:not(:disabled) {
+  transform: scale(.96);
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    filter: brightness(1.13);
+  }
 }
 button:disabled {
-  opacity: .5;
+  opacity: .42;
   cursor: default;
 }
 .oro {
@@ -121,39 +130,28 @@ button:disabled {
 }
 :focus-visible {
   outline: 3px solid var(--giallo);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 .band {
-  padding: clamp(24px, 4vw, 48px) max(16px, 4vw);
+  padding: clamp(22px, 4vw, 44px) max(16px, 4vw);
 }
 .band > * {
   max-width: 1240px;
   margin-inline: auto;
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-</style>
-</head>
-<body>
-<style>header {
+header {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px max(16px, 4vw);
 }
 header h1 {
-  font-size: clamp(25px, 8vw, 34px);
+  font-size: clamp(21px, 6vw, 30px);
   flex: 1;
   min-width: max-content;
 }
 header button {
-  padding-inline: 12px;
+  padding-inline: 14px;
   white-space: nowrap;
 }
 @media (max-width: 400px) {
@@ -161,27 +159,25 @@ header button {
     gap: 6px;
   }
   header h1 {
-    font-size: 23px;
+    font-size: 19px;
   }
   header button {
-    padding-inline: 9px;
+    padding-inline: 10px;
     font-size: 15px;
   }
 }
 #scena {
   position: relative;
-  height: clamp(380px, 66vh, 720px);
+  height: clamp(390px, 66vh, 760px);
   touch-action: pan-y;
   overflow: hidden;
+  background: #1b1442;
 }
 #scena canvas {
   display: block;
   width: 100%;
   height: 100%;
   cursor: grab;
-}
-#scena {
-  background: #1b1442;
 }
 #scena #cielo {
   position: absolute;
@@ -212,9 +208,9 @@ header button {
   z-index: 3;
   white-space: nowrap;
   pointer-events: none;
-  font: 400 clamp(38px, 12vw, 92px)/1.1 var(--num);
-  color: #ffd02e;
-  text-shadow: 0 4px 0 #2b080c, 0 0 30px #2b080c;
+  font: 800 clamp(30px, 9.6vw, 82px)/1.1 var(--num);
+  color: var(--giallo);
+  text-shadow: 0 4px 0 var(--ink), 0 0 30px var(--ink);
   animation: augura .7s cubic-bezier(.2, 1.6, .4, 1) both;
 }
 @keyframes augura {
@@ -232,71 +228,104 @@ header button {
   display: grid;
   place-content: center;
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
 }
 #chiamata {
   position: absolute;
-  left: max(16px, 4vw);
+  left: max(14px, 3.4vw);
   bottom: 12px;
-  max-width: min(60%, 440px);
+  max-width: min(60%, 560px);
   pointer-events: none;
   color: #fff;
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  --t:var(--c1);
+  --i:#fff;
 }
-#chiamata b {
-  display: block;
-  font: 400 clamp(68px, 20vw, 132px)/.88 var(--num);
-  text-shadow: 0 3px 0 var(--ink);
+#cNum {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(92px, 25vw, 150px);
+  height: clamp(92px, 25vw, 150px);
+  border-radius: 50%;
+  background: var(--t);
+  color: var(--i);
+  font: 800 clamp(40px, 10.8vw, 66px)/1 var(--num);
+  letter-spacing: -.05em;
+  box-shadow: inset 0 0 0 6px #fff, 0 10px 30px #0009;
+}
+#cNum:empty {
+  display: none;
+}
+#cNum.nuovo {
+  animation: arriva .55s cubic-bezier(.2, 1.7, .4, 1);
+}
+@keyframes arriva {
+  from {
+    transform: scale(.3) rotate(-60deg);
+  }
 }
 @media (max-width: 360px) {
-  #chiamata b {
-    font-size: 50px;
+  #cNum {
+    width: 78px;
+    height: 78px;
+    font-size: 34px;
   }
 }
 #cTxt {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
-  line-height: 1.25;
-  background: var(--ink);
-  padding: 3px 10px;
-  border-radius: 6px;
-  font-weight: 600;
+  line-height: 1.22;
+  background: #170b38e6;
+  padding: 7px 12px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: clamp(14px, 3.7vw, 19px);
 }
 #cTxt.rima {
   background: #fff;
   color: var(--ink);
   padding: 6px 12px 6px 6px;
-  border-radius: 26px;
-  font-size: 15px;
+  border-radius: 20px;
+}
+#cTxt .ava {
+  width: 34px;
+  height: 34px;
+  font-size: 11px;
 }
 #fumetto {
   position: absolute;
   left: 50%;
-  bottom: 9%;
+  bottom: 8%;
   transform: translateX(-50%);
   width: max-content;
-  max-width: min(92%, 620px);
+  max-width: min(92%, 640px);
   z-index: 2;
   background: #fff;
   color: var(--ink);
-  border-radius: 22px;
-  padding: 14px 22px;
-  box-shadow: 0 8px 0 #0004;
+  border-radius: 26px;
+  padding: 16px 24px;
+  box-shadow: 0 14px 44px #0009;
   text-align: center;
-  font: 400 clamp(20px, 5.6vw, 34px)/1.15 var(--num);
+  font: 800 clamp(18px, 5vw, 31px)/1.2 var(--num);
+  letter-spacing: -.02em;
   pointer-events: none;
   animation: apre .35s cubic-bezier(.2, 1.6, .4, 1) both;
+  --t:var(--c1);
+  --i:#fff;
 }
 #fumetto::before {
   content: "";
   position: absolute;
   left: 50%;
-  top: -18px;
+  top: -15px;
   margin-left: -16px;
   border: 16px solid transparent;
   border-top: 0;
-  border-bottom: 19px solid #fff;
+  border-bottom: 17px solid #fff;
 }
 #fumetto .sfida {
   display: flex;
@@ -308,7 +337,7 @@ header button {
 #fumetto .sfida .ava {
   width: 66px;
   height: 66px;
-  font-size: 24px;
+  font-size: 22px;
   margin: 0;
 }
 #fumetto .sfida .ava:last-child {
@@ -317,6 +346,7 @@ header button {
 #fumetto .sfida b {
   all: unset;
   font: 800 16px Figtree, sans-serif;
+  letter-spacing: 0;
 }
 @keyframes ride {
   50% {
@@ -334,12 +364,14 @@ header button {
   width: 92px;
   height: 92px;
   border-radius: 50%;
-  background: var(--giallo);
-  font: 400 50px/92px var(--num);
-  box-shadow: inset 0 0 0 6px var(--ink);
+  background: var(--c5);
+  color: #fff;
+  font: 800 46px/92px var(--num);
   animation: mani .62s ease-in-out infinite alternate;
 }
 .sei7 i + i {
+  background: var(--c6);
+  color: var(--ink);
   animation-direction: alternate-reverse;
 }
 @keyframes mani {
@@ -351,24 +383,28 @@ header button {
   }
 }
 #fumetto p.barza {
-  font: 800 clamp(19px, 5.2vw, 28px)/1.25 Figtree, sans-serif;
+  font: 800 clamp(19px, 5.2vw, 28px)/1.28 Figtree, sans-serif;
   max-width: 22em;
+  letter-spacing: 0;
 }
 #fumetto b.ah {
   width: auto;
   height: auto;
-  border-radius: 16px;
+  border-radius: 14px;
   left: 14px;
   top: -22px;
   padding: 6px 14px;
-  font: 400 17px/1.2 var(--num);
+  font: 800 15px/1.2 var(--num);
   transform: rotate(-6deg);
+  box-shadow: none;
+  background: var(--c4);
+  color: var(--ink);
 }
 #fumetto .ava {
   margin: 0 auto 8px;
   width: 92px;
   height: 92px;
-  font-size: 34px;
+  font-size: 30px;
 }
 #fumetto span:not(.ava) {
   display: inline-block;
@@ -385,10 +421,11 @@ header button {
   width: 92px;
   height: 92px;
   border-radius: 50%;
-  background: #ffd98f;
-  color: #8d0c17;
-  box-shadow: inset 0 0 0 5px #b3121f, 0 4px 0 #0004;
-  font: 400 47px/92px var(--num);
+  background: var(--t);
+  color: var(--i);
+  box-shadow: inset 0 0 0 5px #fff, 0 8px 24px #0008;
+  font: 800 40px/92px var(--num);
+  letter-spacing: -.05em;
 }
 @keyframes apre {
   from {
@@ -411,7 +448,8 @@ header button {
   place-items: center;
   background: var(--foglio);
   color: var(--ink);
-  font: 400 15px/1 var(--num);
+  font: 800 14px/1 var(--num);
+  letter-spacing: -.03em;
   box-shadow: 0 0 0 3px #fff;
 }
 .ava img {
@@ -420,31 +458,102 @@ header button {
   object-fit: cover;
   display: block;
 }
+#sfila {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 4% 7%;
+  pointer-events: none;
+  text-align: center;
+  overflow: hidden;
+}
+#sfila .nomeG {
+  font: 800 clamp(38px, 12.5vw, 118px)/1 var(--num);
+  letter-spacing: -.045em;
+  color: var(--i);
+  background: var(--t);
+  padding: .16em .42em .2em;
+  border-radius: .32em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  box-shadow: 0 14px 50px #000a;
+  animation: sfila .5s cubic-bezier(.2, 1.5, .4, 1) both;
+}
+#sfila .fraseG {
+  margin-top: 12px;
+  font-weight: 800;
+  font-size: clamp(16px, 4.4vw, 30px);
+  line-height: 1.25;
+  background: #170b38e6;
+  padding: 7px 16px;
+  border-radius: 14px;
+  animation: parola .4s .25s both;
+}
+#sfila .contaG {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 7px;
+}
+#sfila .contaG i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff4d;
+}
+#sfila .contaG i.si {
+  background: var(--giallo);
+}
+@keyframes sfila {
+  from {
+    transform: translateX(-70%) rotate(-9deg) scale(.5);
+    opacity: 0;
+  }
+}
+.annuncio #tvInv {
+  display: none;
+}
+#sfila:not([hidden]) ~ #chiamata {
+  visibility: hidden;
+}
 #dock {
   position: sticky;
-  bottom: 0;
+  bottom: max(10px, env(safe-area-inset-bottom));
   z-index: 5;
   display: flex;
   gap: 8px;
-  padding: 10px max(16px, 4vw);
-  background: var(--scuro);
-  max-width: none;
+  padding: 9px;
+  margin: 12px max(10px, 3vw) 0;
+  background: #22144ff2;
+  border: 1px solid var(--linea);
+  border-radius: 24px;
+  box-shadow: 0 14px 40px #0008;
+  max-width: 1240px;
 }
-#dock button {
-  background: var(--rosso);
-}
-#dock .oro {
-  background: var(--giallo);
+@media (min-width: 1310px) {
+  #dock {
+    margin-inline: auto;
+  }
 }
 #chip {
-  font: 400 30px/54px var(--num);
+  font: 800 22px/54px var(--num);
+  letter-spacing: -.05em;
   width: 54px;
   height: 54px;
   text-align: center;
   border-radius: 50%;
-  background: #ffd98f;
-  color: #8d0c17;
-  box-shadow: inset 0 0 0 4px #b3121f;
+  background: var(--t,var(--c1));
+  color: var(--i,#fff);
+  box-shadow: inset 0 0 0 3px #fff;
   flex: none;
 }
 @media (max-width: 400px) {
@@ -454,66 +563,63 @@ header button {
 }
 #estrai {
   flex: 1;
-  font: 400 20px/1.1 var(--num);
-  min-height: 54px;
+  font: 800 18px/1.1 var(--num);
+  letter-spacing: -.02em;
+  min-height: 56px;
+  border-radius: 17px;
 }
 #dock button:not(#estrai) {
-  padding-inline: 10px;
+  padding-inline: 11px;
   font-size: 15px;
+}
+#auto[aria-pressed=true] {
+  background: var(--c4);
+  color: var(--ink);
 }
 .piatto #scena {
   height: auto;
-  min-height: 190px;
+  min-height: 230px;
 }
 .piatto #scena #cv {
   display: none;
 }
-</style>
-<header><h1>Tombola</h1><button id="bTv">TV</button><button id="bVoce" aria-pressed="true">Voce sì</button><button id="bOpz">Opzioni</button></header>
-<div id="filoBar" hidden role="status"><span id="filoTxt"></span><button id="filoVia">Cambia</button></div>
-<div id="scena"><canvas id="cielo" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="Tabellone della tombola e panariello con i numeri. Trascina per girare la vista."></canvas><div id="attesa">Preparo il tavolo…</div>
-<div id="auguri" role="status" hidden></div>
-<div id="fumetto" hidden></div>
-<div id="chiamata" aria-live="polite"><b id="cNum"></b><span id="cTxt">Tutto pronto: si comincia?</span></div></div>
-<div id="dock"><b id="chip" hidden></b><button id="estrai" class="oro">Estrai</button><button id="auto" aria-pressed="false">Auto</button><button id="ripeti">Ripeti</button><button id="annulla">Annulla</button></div>
-
-<style>#premi {
-  background: var(--giallo);
-  color: var(--ink);
-  padding-block: 22px;
+#premi {
+  padding-block: 26px 8px;
 }
 #gara {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 #gara h2 {
-  font-size: 22px;
+  font-size: 20px;
 }
 #garaL {
   list-style: none;
   margin: 0;
-  padding: 12px 4px 6px;
+  padding: 18px 4px 6px;
   display: flex;
-  gap: 18px;
+  gap: 16px;
   overflow-x: auto;
 }
 #garaL li {
   flex: none;
-  width: 76px;
+  width: 78px;
   text-align: center;
   font-size: 14px;
-  line-height: 1.25;
+  line-height: 1.3;
+  color: var(--tenue);
 }
 #garaL .ava {
-  width: 56px;
-  height: 56px;
-  margin: 0 auto 6px;
-  font-size: 21px;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 8px;
+  font-size: 19px;
 }
 #garaL b {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: #fff;
 }
 #garaL .salta .ava {
   animation: salta .9s cubic-bezier(.3, 1.4, .5, 1);
@@ -529,32 +635,42 @@ header button {
     transform: translateY(-6px) rotate(6deg);
   }
 }
-#garaL {
-  padding-top: 20px;
-}
 #garaL .quasi .ava {
-  box-shadow: 0 0 0 5px #b3121f;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--c1);
 }
 #garaL .quasi span:last-child {
   font-weight: 800;
-  color: #b3121f;
+  color: #ff9dab;
 }
 #listaPremi {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
-  gap: 4px 20px;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 10px;
 }
 #listaPremi div {
-  padding: 8px 0;
-  border-top: 3px solid var(--ink);
+  padding: 12px 14px 13px;
+  border-radius: var(--r);
+  background: var(--piano);
+  color: var(--tenue);
+  line-height: 1.35;
 }
 #listaPremi b {
   display: block;
-  font: 400 19px/1.2 var(--num);
+  font: 800 17px/1.3 var(--num);
+  letter-spacing: -.02em;
+  color: #fff;
 }
 #listaPremi .corso {
-  border-top-width: 8px;
-  padding-top: 3px;
+  background: var(--t);
+  color: var(--i);
+  font-weight: 700;
+}
+#listaPremi .corso b {
+  color: inherit;
+}
+#listaPremi .preso {
+  box-shadow: inset 0 0 0 2px var(--t);
+  color: #fff;
 }
 #listaPremi span,
 #listaPremi small {
@@ -565,27 +681,31 @@ header button {
   font-size: 14px;
   margin-top: 2px;
 }
-</style>
-<section id="premi" class="band" aria-label="Premi"><div id="gara" hidden><h2 id="garaT"></h2><ul id="garaL"></ul></div><div id="listaPremi"></div><div id="vetrina"></div></section>
-
-<style>#nuovo {
+#vetrina {
+  display: none;
+}
+#nuovo {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 16px auto 8px;
+  margin: 16px auto 12px;
+  background: var(--piano);
+  padding: 16px;
+  border-radius: 24px;
 }
 #nuovo #nome {
   flex: 1;
   width: 100%;
-  min-height: 48px;
-  padding: 8px 14px;
+  min-height: 50px;
+  padding: 8px 16px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 14px;
   background: #fff;
   color: var(--ink);
 }
-#nome::placeholder {
-  color: #7d5a5d;
+#nome::placeholder,
+#cNome::placeholder {
+  color: #6b5f92;
 }
 .avaB {
   position: relative;
@@ -612,7 +732,7 @@ header button {
 .avaB .ava {
   width: 58px;
   height: 58px;
-  font-size: 22px;
+  font-size: 20px;
 }
 .avaB::after {
   content: "+";
@@ -629,7 +749,8 @@ header button {
   pointer-events: none;
 }
 #visoP {
-  font: 600 14px/1 Figtree, sans-serif;
+  font: 700 14px/1 Figtree, sans-serif;
+  letter-spacing: 0;
 }
 #nuovo .riga1 {
   display: flex;
@@ -637,40 +758,32 @@ header button {
   flex: 1 1 100%;
   align-items: center;
 }
+#nuovo > .foto,
+#nuovo > button:not(.grande) {
+  flex: 1 1 auto;
+}
 .foto {
   position: relative;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: 10px;
-  font-weight: 600;
+  min-height: 46px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  font-weight: 700;
   cursor: pointer;
-  background: var(--scuro);
+  background: var(--piano2);
 }
 .foto.oro {
   background: var(--giallo);
 }
 #nuovo .grande {
   flex: 1 1 100%;
-  min-height: 58px;
+  min-height: 60px;
   color: var(--ink);
-  font: 400 19px/1.1 var(--num);
-}
-#edChi {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: -4px;
-}
-#edChi button {
-  padding: 6px 12px;
-}
-#edChi button[aria-pressed=true] {
-  background: var(--giallo) !important;
-  color: var(--ink);
+  font: 800 17px/1.1 var(--num);
+  letter-spacing: -.02em;
 }
 .foto input {
   position: absolute;
@@ -686,12 +799,27 @@ header button {
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
+#partecipanti > p,
+#vuoto p {
+  color: var(--tenue);
+  max-width: 68ch;
+  margin-inline: auto;
+  width: 100%;
+}
+#partecipanti > p {
+  max-width: 1240px;
+}
 #gioc {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
-  gap: 26px 24px;
-  margin-top: 22px;
+  gap: 16px;
+  margin-top: 20px;
   align-items: start;
+}
+#gioc article {
+  background: var(--piano);
+  border-radius: 24px;
+  padding: 16px;
 }
 .testaG {
   display: flex;
@@ -709,89 +837,66 @@ header button {
   font-size: 21px;
   font-weight: 800;
   overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 .stato {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--giallo);
 }
 .cartelle {
   display: grid;
   gap: 12px;
   margin: 8px 0;
-  perspective: 900px;
 }
 .cartella {
   position: relative;
   background: var(--foglio);
   color: var(--ink);
-  border-radius: 6px;
-  padding: 7px;
-  transform: rotateX(7deg);
-  transform-origin: 50% 100%;
-  box-shadow: 0 5px 0 #0004, 0 12px 14px #0005;
-}
-@supports (color:color-mix(in srgb, red 50%, blue)) {
-  .cartella {
-    position: relative;
-    background: var(--foglio);
-    color: var(--ink);
-    border-radius: 6px;
-    padding: 7px;
-    transform: rotateX(7deg);
-    transform-origin: 50% 100%;
-    box-shadow: 0 5px 0 color-mix(in srgb, var(--foglio) 70%, #000), 0 12px 14px #0005;
-  }
+  border-radius: 16px;
+  padding: 8px;
 }
 .gr {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
-  gap: 2px;
+  gap: 3px;
 }
 .gr i {
-  font: 400 clamp(15px, 4.9vw, 23px)/1 var(--num);
+  font: 800 clamp(17px, 5.6vw, 26px)/1 Figtree, sans-serif;
+  letter-spacing: -.03em;
   aspect-ratio: 1/1.08;
   display: grid;
   place-items: center;
-  background: #ffffffb8;
-  border-radius: 3px;
+  background: #fff;
+  border-radius: 7px;
   position: relative;
   font-style: normal;
 }
 .gr i.v {
-  background: var(--foglio);
-}
-@supports (color:color-mix(in srgb, red 50%, blue)) {
-  .gr i.v {
-    background: color-mix(in srgb, var(--foglio) 82%, #6b2a30);
-  }
+  background: #170b3817;
 }
 .gr i.si {
-  color: #fff;
+  color: var(--i,#fff);
   z-index: 0;
 }
 .gr i.si::before {
   content: "";
   position: absolute;
   z-index: -1;
-  top: 7%;
-  right: 3%;
-  bottom: 7%;
-  left: 3%;
-  background:
-    radial-gradient(
-      circle at 35% 25%,
-      #b4552f,
-      var(--fagiolo) 60%);
-  border-radius: 58% 42% 52% 48%/52% 60% 40% 48%;
-  transform: rotate(-14deg);
-  box-shadow: 0 2px 2px #0005;
+  left: 50%;
+  top: 50%;
+  width: 94%;
+  padding-top: 94%;
+  margin: -47% 0 0 -47%;
+  background: var(--t,var(--c1));
+  border-radius: 50%;
+  box-shadow: 0 2px 5px #170b3873;
 }
 .gr i.ora::before {
-  animation: cade .45s cubic-bezier(.3, 1.5, .6, 1);
+  animation: cade .5s cubic-bezier(.3, 1.6, .6, 1);
 }
 @keyframes cade {
   from {
-    transform: translateY(-60px) scale(2.2) rotate(60deg);
+    transform: translateY(-60px) scale(2.4);
     opacity: 0;
   }
 }
@@ -803,8 +908,8 @@ header button {
   justify-content: space-between;
   align-items: center;
   font-size: 14px;
-  font-weight: 600;
-  padding-top: 3px;
+  font-weight: 700;
+  padding: 4px 4px 0;
 }
 .piede button {
   min-height: 44px;
@@ -816,8 +921,8 @@ header button {
 }
 details summary {
   cursor: pointer;
-  font-weight: 600;
-  min-height: 44px;
+  font-weight: 700;
+  min-height: 46px;
   display: flex;
   align-items: center;
   text-decoration: underline;
@@ -829,62 +934,42 @@ details summary {
 }
 #vuoto {
   margin-top: 18px;
-  max-width: 56ch;
 }
 #vuoto button {
   margin-top: 12px;
 }
-</style>
-<section id="partecipanti" class="band"><h2>Chi gioca</h2>
-<form id="nuovo" autocomplete="off"><div class="riga1"><label class="avaB"><span class="ava" id="visoP" style="--foglio:#ffc9d2">Foto</span><input type="file" id="fViso" accept="image/*" aria-label="Foto del giocatore"></label><input id="nome" maxlength="30" placeholder="Nome del giocatore" aria-label="Nome del giocatore"><button class="oro">Aggiungi</button></div><button type="button" id="bScatta" class="oro grande">Scatta le cartelle</button><label class="foto">Foto già fatta<input type="file" id="fFoto" accept="image/*" multiple></label><button type="button" id="bMano">Scrivi i numeri</button><button type="button" id="bCaso">Cartella a caso</button></form>
-<p>Scrivi il nome e premi «Scatta le cartelle»: inquadra tutte quelle del giocatore e scatta. Le divido, leggo i numeri due volte e le metto in gioco da sole, senza consumare crediti. Per la foto del viso tocca il cerchio.</p>
-<div id="vuoto"><p>Ancora nessun partecipante. Per la foto: cartelle distese una accanto all'altra, luce buona, tutte intere nell'inquadratura e senza fagioli sopra.</p><button id="bTutti" class="oro" hidden></button> <button id="bProva">Prova con 3 partecipanti finti</button></div>
-<div id="gioc"></div></section>
-
-<style>#tab {
-  background: var(--carta);
-  color: var(--sucarta);
-}
 #griglia {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) 4px repeat(5, minmax(0, 1fr));
-  gap: 3px;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) 5px repeat(5, minmax(0, 1fr));
+  gap: 4px;
   margin-top: 16px;
   max-width: 640px;
-  margin-inline: 0;
 }
 #griglia i {
-  font: 400 clamp(16px, 5.1vw, 34px)/1 var(--num);
+  font: 800 clamp(17px, 5.4vw, 33px)/1 Figtree, sans-serif;
+  letter-spacing: -.03em;
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  border-radius: 4px;
+  border-radius: 22%;
   font-style: normal;
-  background: rgba(128, 96, 98, 0.17);
-  color: rgba(128, 96, 98, 0.70);
-}
-@supports (color:color-mix(in srgb, red 50%, blue)) {
-  #griglia i {
-    font: 400 clamp(16px, 5.1vw, 34px)/1 var(--num);
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    border-radius: 4px;
-    font-style: normal;
-    background: color-mix(in srgb, var(--sucarta) 9%, transparent);
-    color: color-mix(in srgb, var(--sucarta) 62%, transparent);
-  }
+  background: var(--piano);
+  color: #a99bd8;
 }
 #griglia i.si {
-  background: var(--rosso);
-  color: #fff;
+  background: var(--t);
+  color: var(--i);
 }
 #griglia i.ult {
-  background: var(--giallo);
-  color: var(--ink);
+  outline: 3px solid #fff;
+  outline-offset: 1px;
 }
 #griglia i:nth-child(10n+6) {
   grid-column-start: 7;
+}
+#griglia i:nth-child(n+31):nth-child(-n+40),
+#griglia i:nth-child(n+61):nth-child(-n+70) {
+  margin-top: 5px;
 }
 #due {
   display: grid;
@@ -895,38 +980,32 @@ details summary {
   font-size: 18px;
   margin: 12px 0;
   overflow-wrap: anywhere;
+  color: var(--tenue);
 }
 #ordine b {
   font-weight: 800;
+  color: #fff;
 }
-#nuovaP {
-  background: var(--rosso);
-}
-</style>
-<section id="tab" class="band"><div id="due"><div><h2>Tabellone</h2><div id="griglia"></div></div><div><h2 id="quanti">Numeri usciti</h2><p id="ordine"></p><button id="nuovaP">Nuova partita</button></div></div></section>
-
-<style>dialog {
+dialog {
   border: 0;
-  border-radius: 14px;
+  border-radius: 26px;
   padding: 0;
   width: min(560px, calc(100vw - 24px));
   max-height: calc(100vh - 24px);
   max-height: calc(100dvh - 24px);
-  background: var(--carta);
-  color: var(--sucarta);
+  background: var(--piano);
+  color: #fff;
   overflow: auto;
+  box-shadow: 0 30px 90px #000a;
 }
 dialog::backdrop {
-  background: #1c0306c9;
+  background: #0b0522d9;
 }
 .dc {
-  padding: 20px;
+  padding: 22px;
 }
 .dc h2 {
   margin-bottom: 10px;
-}
-.dc button:not(.oro, .nudo) {
-  background: var(--rosso);
 }
 .nudo {
   background: none;
@@ -939,21 +1018,9 @@ dialog::backdrop {
   gap: 8px;
   position: sticky;
   bottom: 0;
-  background: var(--carta);
-  padding: 12px 20px;
-  border-top: 1px solid rgba(128, 96, 98, 0.28);
-}
-@supports (color:color-mix(in srgb, red 50%, blue)) {
-  .fine {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    position: sticky;
-    bottom: 0;
-    background: var(--carta);
-    padding: 12px 20px;
-    border-top: 1px solid color-mix(in srgb, var(--sucarta) 20%, transparent);
-  }
+  background: var(--piano);
+  padding: 12px 22px 16px;
+  border-top: 1px solid var(--linea);
 }
 .fine .oro {
   flex: 1;
@@ -967,12 +1034,12 @@ dialog::backdrop {
 #foto img {
   height: 190px;
   max-width: none;
-  border-radius: 8px;
+  border-radius: 12px;
   flex: none;
 }
 .ed {
-  border-top: 2px solid var(--rosso);
-  padding: 14px 0;
+  border-top: 1px solid var(--linea);
+  padding: 16px 0;
 }
 .ed .riga {
   display: grid;
@@ -980,27 +1047,23 @@ dialog::backdrop {
   gap: 6px;
   margin-top: 6px;
 }
+.ed input,
+#edDi input,
+.opz select,
+.opz input[type=number],
+#tvC {
+  border: 2px solid var(--linea);
+  background: var(--notte);
+  color: #fff;
+  border-radius: 12px;
+}
 .ed input {
   width: 100%;
-  min-height: 46px;
-  border-radius: 8px;
-  border: 2px solid rgba(128, 96, 98, 0.43);
-  background: transparent;
-  color: inherit;
-}
-@supports (color:color-mix(in srgb, red 50%, blue)) {
-  .ed input {
-    width: 100%;
-    min-height: 46px;
-    border-radius: 8px;
-    border: 2px solid color-mix(in srgb, var(--sucarta) 35%, transparent);
-    background: transparent;
-    color: inherit;
-  }
+  min-height: 48px;
 }
 .ed .riga input {
   text-align: center;
-  font: 400 19px var(--num);
+  font: 800 20px Figtree, sans-serif;
   padding: 0;
 }
 .ed h3 {
@@ -1009,72 +1072,60 @@ dialog::backdrop {
 .rit {
   display: block;
   width: 100%;
-  border-radius: 8px;
+  border-radius: 12px;
   margin: 8px 0;
   background: #0002;
 }
 #edDi {
   display: block;
-  font-weight: 600;
+  font-weight: 700;
   margin: 12px 0;
 }
 #edDi input {
   display: block;
   width: 100%;
-  min-height: 48px;
+  min-height: 50px;
   margin-top: 4px;
-  border-radius: 8px;
-  border: 2px solid rgba(128, 96, 98, 0.43);
-  background: transparent;
-  color: inherit;
-}
-@supports (color:color-mix(in srgb, red 50%, blue)) {
-  #edDi input {
-    display: block;
-    width: 100%;
-    min-height: 48px;
-    margin-top: 4px;
-    border-radius: 8px;
-    border: 2px solid color-mix(in srgb, var(--sucarta) 35%, transparent);
-    background: transparent;
-    color: inherit;
-  }
 }
 #edDi .enome {
-  padding: 6px 12px;
-  font-weight: 600;
+  padding: 6px 14px;
+  font-weight: 700;
 }
 .ed input.err {
-  border-color: #e02436;
-  background: #e0243626;
+  border-color: var(--c1);
+  background: #ff546833;
 }
 .ed input.dub {
-  border-color: #d99a00;
-  background: #ffd02e40;
+  border-color: var(--c3);
+  background: #ffc83d33;
 }
 .ed p {
   margin-top: 8px;
-  font-weight: 600;
+  font-weight: 700;
+}
+#edChi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: -4px;
+}
+#edChi button {
+  padding: 6px 14px;
+}
+#edChi button[aria-pressed=true] {
+  background: var(--giallo);
+  color: var(--ink);
 }
 .opz label {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 52px;
-  border-top: 1px solid rgba(128, 96, 98, 0.28);
+  min-height: 54px;
+  border-top: 1px solid var(--linea);
+  font-weight: 600;
 }
-@supports (color:color-mix(in srgb, red 50%, blue)) {
-  .opz label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 52px;
-    border-top: 1px solid color-mix(in srgb, var(--sucarta) 20%, transparent);
-  }
-}
-.opz label:has(.due) {
+.opz label.largo {
   flex-wrap: wrap;
   gap: 6px 16px;
   padding: 10px 0;
@@ -1089,12 +1140,12 @@ dialog::backdrop {
 .opz .spiega {
   font-size: 14px;
   margin: -4px 0 10px;
-  opacity: .85;
+  color: var(--tenue);
 }
 .opz input[type=checkbox] {
   width: 26px;
   height: 26px;
-  accent-color: #b3121f;
+  accent-color: var(--c4);
   flex: none;
 }
 .due {
@@ -1114,63 +1165,66 @@ dialog::backdrop {
 #rZoom {
   width: 100%;
   height: 44px;
-  accent-color: #b3121f;
+  accent-color: var(--giallo);
 }
 .opz select,
 .opz input[type=number] {
-  min-height: 44px;
-  width: 132px;
+  min-height: 46px;
+  width: 138px;
   padding: 4px 10px;
-  border-radius: 8px;
-  border: 2px solid rgba(128, 96, 98, 0.43);
-  background: var(--carta);
-  color: inherit;
   flex: none;
 }
-@supports (color:color-mix(in srgb, red 50%, blue)) {
-  .opz select,
-  .opz input[type=number] {
-    min-height: 44px;
-    width: 132px;
-    padding: 4px 10px;
-    border-radius: 8px;
-    border: 2px solid color-mix(in srgb, var(--sucarta) 35%, transparent);
-    background: var(--carta);
-    color: inherit;
-    flex: none;
-  }
-}
 #dVinci {
-  background: var(--giallo);
-  color: var(--ink);
+  background: var(--ink);
+  color: #fff;
   text-align: center;
   overflow-x: hidden;
+  --b:.46875s;
+  isolation: isolate;
+}
+#dVinci .dc {
+  position: relative;
+  overflow: hidden;
 }
 #dVinci h2 {
-  font-size: clamp(44px, 13vw, 80px);
+  font-size: clamp(40px, 12vw, 76px);
+  letter-spacing: -.05em;
+  text-shadow: 0 4px 0 var(--ink);
 }
 #dVinci .fine {
-  background: var(--giallo);
+  background: var(--ink);
+}
+#vSub,
+#vRima {
+  font-weight: 800;
+  text-shadow: 0 1px 6px var(--ink);
+}
+#vRima {
+  font-size: 20px;
+  margin-top: 6px;
 }
 #dVinci .chi {
-  font-size: 26px;
-  font-weight: 800;
-  margin-top: 14px;
+  font: 800 24px/1.2 var(--num);
+  letter-spacing: -.03em;
+  display: inline-block;
+  background: #fff;
+  color: var(--ink);
+  padding: .3em .7em .36em;
+  border-radius: 14px;
+  margin-top: 20px;
   overflow-wrap: anywhere;
-}
-#vLista {
-  perspective: 900px;
 }
 .moneta {
   perspective: 600px;
-  margin-top: 14px;
+  margin-top: 16px;
+  animation: balla calc(var(--b)*2) 1.5s ease-in-out infinite;
 }
 .moneta .ava {
   width: 132px;
   height: 132px;
   margin: auto;
-  font-size: 48px;
-  box-shadow: 0 0 0 7px #fff, 0 0 0 12px var(--rosso);
+  font-size: 42px;
+  box-shadow: 0 0 0 7px #fff, 0 0 0 13px var(--giallo);
   animation: moneta 1.5s cubic-bezier(.2, .8, .3, 1) both;
 }
 @keyframes moneta {
@@ -1181,42 +1235,45 @@ dialog::backdrop {
     transform: none;
   }
 }
-#dVinci {
-  --b:.46875s;
-  isolation: isolate;
-}
-#dVinci .dc {
-  position: relative;
-  overflow: hidden;
-}
 #dVinci .dc::before {
   content: "";
   position: absolute;
   z-index: -1;
   left: 50%;
   top: 250px;
-  width: 1300px;
-  height: 1300px;
-  margin: -650px;
+  width: 1700px;
+  height: 1700px;
+  margin: -850px;
   background:
     repeating-conic-gradient(
-      #ffe27a 0,
-      #ffe27a 9deg,
-      #ffd02e 9deg,
-      #ffd02e 18deg,
-      #ffc2cc 18deg,
-      #ffc2cc 27deg,
-      #ffd02e 27deg,
-      #ffd02e 36deg);
-  animation: raggi 15s linear infinite;
+      var(--c1) 0 10deg,
+      var(--c6) 10deg 20deg,
+      var(--c3) 20deg 30deg,
+      var(--c4) 30deg 40deg,
+      var(--c2) 40deg 50deg,
+      var(--c5) 50deg 60deg);
+  animation: raggi 12s linear infinite;
+}
+#dVinci .dc::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background:
+    radial-gradient(
+      circle at 50% 250px,
+      #170b38d9 0,
+      #170b3899 190px,
+      #170b3826 420px,
+      #170b3873 760px);
 }
 @keyframes raggi {
   to {
     transform: rotate(1turn);
   }
-}
-.moneta {
-  animation: balla calc(var(--b)*2) 1.5s ease-in-out infinite;
 }
 @keyframes balla {
   0%, 50%, 100% {
@@ -1266,42 +1323,31 @@ dialog::backdrop {
     transform: translateY(-15px);
   }
 }
-#vRima {
-  font-size: 20px;
-  font-weight: 800;
-  margin-top: 6px;
-}
 #dVinci .cartella {
-  margin: 10px auto;
+  margin: 14px auto;
   max-width: 400px;
   animation: gira .9s cubic-bezier(.2, 1.2, .4, 1) both;
   text-align: left;
+  box-shadow: 0 14px 40px #0008;
 }
 @keyframes gira {
   from {
     transform: rotateY(200deg) scale(.4);
   }
   to {
-    transform: rotateX(7deg);
+    transform: none;
   }
-}
-#dVinci .fine .oro {
-  background: var(--rosso);
-  color: #fff;
 }
 #dNuova .fine button {
   flex: 1 1 100%;
-}
-#dVinci .nudo {
-  color: var(--ink);
 }
 #filoBar {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 6px max(16px, 4vw);
-  background: var(--ink);
-  font-weight: 600;
+  background: var(--piano);
+  font-weight: 700;
   font-size: 15px;
   line-height: 1.3;
 }
@@ -1313,15 +1359,15 @@ dialog::backdrop {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #ff9d2e;
+  background: var(--c6);
   flex: none;
 }
 #filoBar.ok::before {
-  background: #5fd35f;
+  background: var(--c4);
 }
 #filoBar button {
-  min-height: 36px;
-  padding: 4px 12px;
+  min-height: 38px;
+  padding: 4px 14px;
 }
 .tel #bVoce {
   display: none;
@@ -1340,27 +1386,11 @@ dialog::backdrop {
 }
 #tvC {
   flex: 1;
-  min-height: 52px;
+  min-height: 54px;
   text-align: center;
-  font: 400 24px var(--num);
-  letter-spacing: .12em;
+  font: 800 22px var(--num);
+  letter-spacing: .1em;
   text-transform: uppercase;
-  border-radius: 10px;
-  border: 2px solid rgba(128, 96, 98, 0.43);
-  background: transparent;
-}
-@supports (color:color-mix(in srgb, red 50%, blue)) {
-  #tvC {
-    flex: 1;
-    min-height: 52px;
-    text-align: center;
-    font: 400 24px var(--num);
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    border-radius: 10px;
-    border: 2px solid color-mix(in srgb, var(--sucarta) 35%, transparent);
-    background: transparent;
-  }
 }
 #tvC::placeholder {
   font: 600 17px Figtree, sans-serif;
@@ -1369,9 +1399,6 @@ dialog::backdrop {
 }
 #tvSi p {
   margin-bottom: 12px;
-}
-#vetrina {
-  display: none;
 }
 .tv {
   overflow: hidden;
@@ -1399,8 +1426,9 @@ dialog::backdrop {
   grid-column: 2;
   grid-row: 1;
   height: 100vh;
-  padding: 2vh 1.6vw;
+  padding: 2vh 1.5vw;
   overflow: hidden;
+  background: var(--notte);
 }
 .tv body > #tvStrato:not([hidden]) {
   display: block;
@@ -1423,11 +1451,11 @@ dialog::backdrop {
   margin-bottom: 1.4vh;
 }
 .tv #gara h2 {
-  font-size: 1.75vw;
+  font-size: 1.55vw;
 }
 .tv #garaL {
   gap: 1vw;
-  padding: 1.8vh .4vw .4vh;
+  padding: 1.8vh .5vw .4vh;
   overflow: hidden;
 }
 .tv #garaL li {
@@ -1437,104 +1465,124 @@ dialog::backdrop {
 .tv #garaL .ava {
   width: 4vw;
   height: 4vw;
-  font-size: 1.5vw;
+  font-size: 1.3vw;
+  margin-bottom: .9vh;
 }
 .tv #listaPremi {
   flex: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .4vh 1vw;
+  gap: .9vh .7vw;
 }
 .tv #listaPremi div {
-  padding: .5vh 0;
+  padding: .8vh .9vw 1vh;
+  border-radius: 1vw;
+  line-height: 1.25;
 }
 .tv #listaPremi b {
-  font-size: 1.25vw;
+  font-size: 1.12vw;
 }
 .tv #listaPremi span,
 .tv #listaPremi small {
   font-size: .98vw;
-  line-height: 1.25;
 }
 .tv #vetrina {
   display: block;
   flex: 1;
-  margin-top: 1.6vh;
+  margin-top: 1.8vh;
   overflow: hidden;
 }
 .tv #vetrina .testaG {
   margin: 0 0 1vh;
   gap: 1vw;
+  padding: .4vw;
 }
 .tv #vetrina .testaG h3 {
-  font: 400 1.8vw/1.1 var(--num);
+  font: 800 1.6vw/1.1 var(--num);
+  letter-spacing: -.03em;
 }
 .tv #vetrina .testaG span:last-child {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 1.05vw;
   margin-left: auto;
+  color: var(--tenue);
 }
 .tv #vetrina .testaG .ava {
-  width: 4.2vw;
-  height: 4.2vw;
-  font-size: 1.6vw;
+  width: 4vw;
+  height: 4vw;
+  font-size: 1.4vw;
 }
 .tv #vetrina .cartelle {
   gap: 1.2vh;
   margin: 0;
-  padding: 0 .3vw 1vh;
 }
 .tv #vetrina .n4,
 .tv #vetrina .n5,
 .tv #vetrina .n6 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.4vh 1vw;
+  gap: 1.2vh .8vw;
+}
+.tv #vetrina .gr {
+  gap: .2vw;
 }
 .tv #vetrina .gr i {
-  font-size: 1.9vw;
+  font-size: 2.15vw;
+  border-radius: .45vw;
 }
 .tv #vetrina .n3 .gr i {
-  font-size: 1.45vw;
+  font-size: 1.7vw;
 }
 .tv #vetrina .n4 .gr i,
 .tv #vetrina .n5 .gr i,
 .tv #vetrina .n6 .gr i {
-  font-size: 1vw;
+  font-size: 1.25vw;
+  border-radius: .3vw;
+}
+.tv #vetrina .n4 .gr,
+.tv #vetrina .n5 .gr,
+.tv #vetrina .n6 .gr {
+  gap: .12vw;
 }
 .tv #vetrina .cartella {
-  padding: .4vw;
+  padding: .45vw;
+  border-radius: .9vw;
 }
 .tv #vetrina .n1 .cartella,
 .tv #vetrina .n2 .cartella {
-  width: min(100%, 56vh);
+  width: min(100%, 55vh);
 }
 .tv #vetrina .n3 .cartella {
-  width: min(100%, 43vh);
+  width: min(100%, 42vh);
 }
 .tv .vuota {
   font-size: 1.4vw;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--tenue);
 }
 .tv #chiamata {
-  left: 1.4vw;
-  bottom: 2.2vh;
+  left: 1.2vw;
+  bottom: 2vh;
   max-width: none;
   display: flex;
   align-items: flex-end;
   gap: 1vw;
 }
-.tv #chiamata b {
-  font-size: 11.6vw;
+.tv #cNum {
+  width: 13vw;
+  height: 13vw;
+  font-size: 5.7vw;
+  box-shadow: inset 0 0 0 .5vw #fff, 0 1vw 3vw #0009;
 }
 .tv #cTxt {
   font-size: 1.5vw !important;
-  border-radius: .8vw;
+  border-radius: .9vw;
   max-width: 13vw;
+  margin: 0 0 .6vw;
 }
 .tv #cNum:empty ~ #cTxt {
   max-width: none;
 }
 .tv #fumetto {
-  font-size: 2.9vw;
+  font-size: 2.6vw;
   max-width: 80%;
   padding: 2.4vh 2.4vw;
 }
@@ -1545,23 +1593,29 @@ dialog::backdrop {
   width: 8.4vw;
   height: 8.4vw;
   top: -7vw;
-  font-size: 4.3vw;
+  font-size: 3.7vw;
   line-height: 8.4vw;
 }
 .tv #fumetto .ava {
   width: 8vw;
   height: 8vw;
-  font-size: 3vw;
+  font-size: 2.6vw;
+}
+.tv #sfila .nomeG {
+  font-size: 7.6vw;
+}
+.tv #sfila .fraseG {
+  font-size: 2vw;
 }
 .tv dialog {
   width: min(62vw, 1300px);
   max-height: 94vh;
 }
 .tv #dVinci .chi {
-  font-size: 2.6vw;
+  font-size: 2.1vw;
 }
 .tv #dVinci h2 {
-  font-size: 6vw;
+  font-size: 5.4vw;
 }
 .tv #vSub,
 .tv #vRima {
@@ -1571,7 +1625,7 @@ dialog::backdrop {
   max-width: 34vw;
 }
 .tv #dVinci .gr i {
-  font-size: 2.2vw;
+  font-size: 2.5vw;
 }
 .tv .fine {
   display: none;
@@ -1596,28 +1650,30 @@ dialog::backdrop {
   width: 13vw;
 }
 .tv #dVinci .v2 .gr i {
-  font-size: 1.75vw;
+  font-size: 2vw;
 }
 .tv #dVinci .v3 .gr i {
-  font-size: 1.12vw;
+  font-size: 1.25vw;
+  border-radius: .3vw;
 }
 .tv #dVinci .v4 .gr i {
-  font-size: .8vw;
+  font-size: .9vw;
+  border-radius: .25vw;
 }
 .tv #dVinci .v3 .chi,
 .tv #dVinci .v4 .chi {
-  font-size: 1.7vw;
+  font-size: 1.4vw;
 }
 .tv #dVinci .v3 .moneta .ava,
 .tv #dVinci .v4 .moneta .ava {
   width: 7vw;
   height: 7vw;
-  font-size: 2.8vw;
+  font-size: 2.4vw;
 }
 .tv .moneta .ava {
   width: 10vw;
   height: 10vw;
-  font-size: 4vw;
+  font-size: 3.4vw;
 }
 .tv #scena.apre {
   grid-column: 1/-1 !important;
@@ -1628,7 +1684,7 @@ dialog::backdrop {
   visibility: hidden;
 }
 .tv #auguri {
-  font-size: 7vw;
+  font-size: 5.6vw;
 }
 #tvStrato {
   position: fixed;
@@ -1650,12 +1706,12 @@ dialog::backdrop {
   gap: 2.4vw;
   background: #fff;
   color: var(--ink);
-  border-radius: 1.6vw;
+  border-radius: 2vw;
   padding: 2.2vw;
-  box-shadow: 0 1vw 0 #0004;
+  box-shadow: 0 1.4vw 5vw #000a;
 }
 #tvInv h2 {
-  font-size: 3vw;
+  font-size: 2.6vw;
 }
 #tvInv p {
   font-size: 1.45vw;
@@ -1663,9 +1719,9 @@ dialog::backdrop {
   margin-top: 1vh;
 }
 #tvInv .cod {
-  font: 400 3.6vw/1 var(--num);
-  color: #b3121f;
-  letter-spacing: .06em;
+  font: 800 3.1vw/1 var(--num);
+  color: #7a2ce0;
+  letter-spacing: .04em;
   margin: 2vh 0;
 }
 #tvInv #tvTel {
@@ -1695,7 +1751,7 @@ dialog::backdrop {
   background: #fff;
   color: var(--ink);
   padding: .4vw .9vw .4vw .4vw;
-  border-radius: .9vw;
+  border-radius: 1vw;
   line-height: 1.2;
 }
 #tvAng .qr {
@@ -1703,11 +1759,11 @@ dialog::backdrop {
 }
 #tvAng b {
   display: block;
-  font: 400 1.4vw/1.2 var(--num);
+  font: 800 1.15vw/1.3 var(--num);
 }
 #tvAng span {
   font-size: 1vw;
-  font-weight: 600;
+  font-weight: 700;
 }
 #tvOk {
   position: absolute;
@@ -1718,9 +1774,9 @@ dialog::backdrop {
   text-align: center;
   background: var(--giallo);
   color: var(--ink);
-  font: 400 2vw/1.2 var(--num);
-  padding: 1.4vh 1vw;
-  border-radius: 1vw;
+  font: 800 1.7vw/1.2 var(--num);
+  padding: 1.6vh 1vw;
+  border-radius: 1.2vw;
   animation: pulsa 1.4s ease-in-out infinite;
 }
 #dFesta p {
@@ -1743,31 +1799,44 @@ dialog::backdrop {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: var(--giallo);
+  background: var(--c3);
   color: var(--ink);
   text-align: center;
   padding: 24px;
 }
 #lampo b {
-  font: 400 clamp(44px, 15vw, 110px)/1 var(--num);
+  font: 800 clamp(38px, 13vw, 100px)/1 var(--num);
+  letter-spacing: -.05em;
 }
 #lampo span {
-  font: 400 clamp(24px, 8vw, 54px)/1.15 var(--num);
+  font: 800 clamp(22px, 7vw, 50px)/1.15 var(--num);
   overflow-wrap: anywhere;
 }
 #lampo small {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 16px;
 }
 #lampo.va {
-  animation: lampo .7s steps(1) infinite;
+  animation: lampo 4.2s steps(1) infinite;
 }
 @keyframes lampo {
   0% {
-    background: #fff;
+    background: var(--c3);
+  }
+  16.6% {
+    background: var(--c4);
+  }
+  33.3% {
+    background: var(--c6);
   }
   50% {
-    background: var(--giallo);
+    background: #7fb4ff;
+  }
+  66.6% {
+    background: #ff9dab;
+  }
+  83.3% {
+    background: #cda6ff;
   }
 }
 .tv.piatto body > #tab {
@@ -1777,17 +1846,15 @@ dialog::backdrop {
   height: 100vh;
   padding: 17vh 5vw 4vh;
   overflow: hidden;
+  position: relative;
+  z-index: 1;
 }
 .tv.piatto #scena {
   z-index: auto;
 }
-.tv.piatto body > #tab {
-  position: relative;
-  z-index: 1;
-  background: none;
-}
 .tv.piatto #fumetto,
-.tv.piatto #chiamata {
+.tv.piatto #chiamata,
+.tv.piatto #sfila {
   z-index: 3;
 }
 .tv.piatto #due {
@@ -1798,7 +1865,7 @@ dialog::backdrop {
   display: none;
 }
 .tv.piatto #griglia {
-  max-width: 76vh;
+  max-width: 74vh;
   margin: auto;
 }
 .tv.piatto #cTxt {
@@ -1813,21 +1880,17 @@ dialog::backdrop {
   right: 3vw;
   text-align: right;
 }
-.tv.piatto #chiamata b {
-  font-size: 6.4vw;
+.tv.piatto #cNum {
+  width: 13vh;
+  height: 13vh;
+  font-size: 5.6vh;
 }
 .tv.piatto #griglia i {
-  font-size: 2.1vw;
-  background: #ffffffe0;
-  color: var(--ink);
-}
-.tv.piatto #griglia i.si {
-  background: var(--rosso);
+  font-size: 2.3vw;
   color: #fff;
 }
-.tv.piatto #griglia i.ult {
-  background: var(--giallo);
-  color: var(--ink);
+.tv.piatto #griglia i.si {
+  color: var(--i);
 }
 @supports not (aspect-ratio:1) {
   .gr i,
@@ -1852,7 +1915,7 @@ dialog::backdrop {
   border: 0;
   border-radius: 0;
   padding: 0;
-  background: #160407;
+  background: #0b0522;
   color: #fff;
   overflow: hidden;
 }
@@ -1897,11 +1960,12 @@ dialog::backdrop {
 }
 #cBar {
   flex: none;
-  padding: 12px max(16px, 4vw) max(16px, env(safe-area-inset-bottom));
-  background: var(--ink);
+  padding: 14px max(16px, 4vw) max(16px, env(safe-area-inset-bottom));
+  background: var(--piano);
+  border-radius: 24px 24px 0 0;
 }
 #cMsg {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 18px;
   line-height: 1.35;
   margin-bottom: 10px;
@@ -1912,12 +1976,12 @@ dialog::backdrop {
 }
 #cNome {
   width: 100%;
-  min-height: 46px;
+  min-height: 48px;
   color: var(--ink);
   background: #fff;
   border: 0;
-  border-radius: 10px;
-  padding: 8px 14px;
+  border-radius: 14px;
+  padding: 8px 16px;
 }
 #cChi {
   display: flex;
@@ -1928,8 +1992,8 @@ dialog::backdrop {
 }
 #cChi button {
   flex: none;
-  min-height: 38px;
-  padding: 4px 12px;
+  min-height: 40px;
+  padding: 4px 14px;
   font-size: 15px;
 }
 #cChi button[aria-pressed=true] {
@@ -1962,16 +2026,16 @@ dialog::backdrop {
 }
 #dCam[data-s=esito] #cBot > button {
   flex: 1 1 40%;
-  min-height: 50px;
+  min-height: 52px;
 }
 #cScatta {
-  width: 76px;
-  height: 76px;
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
   padding: 0;
   background: #fff;
   border: 0;
-  box-shadow: inset 0 0 0 5px var(--ink), 0 0 0 4px #fff;
+  box-shadow: inset 0 0 0 5px var(--piano), 0 0 0 4px #fff;
   margin: 6px;
 }
 #cScatta:disabled {
@@ -1981,7 +2045,7 @@ dialog::backdrop {
   position: absolute;
   right: 0;
   top: 50%;
-  transform: translateY(-50%);
+  margin-top: -23px;
 }
 #dCam[data-s=leggo] #cMsg::after {
   content: "";
@@ -2011,6 +2075,7 @@ dialog::backdrop {
     width: min(38%, 360px);
     overflow: auto;
     align-self: stretch;
+    border-radius: 0;
   }
   #cChi {
     flex-wrap: wrap;
@@ -2019,18 +2084,48 @@ dialog::backdrop {
 #toast {
   position: fixed;
   left: 50%;
-  bottom: 92px;
+  bottom: 98px;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100vw - 32px);
-  background: var(--ink);
-  color: #fff;
+  background: #fff;
+  color: var(--ink);
   padding: 12px 18px;
-  border-radius: 10px;
-  font-weight: 600;
+  border-radius: 14px;
+  font-weight: 700;
   z-index: 20;
+  box-shadow: 0 14px 40px #0009;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 </style>
+</head>
+<body>
+<header><h1>Tombola</h1><button id="bTv">TV</button><button id="bVoce" aria-pressed="true">Voce sì</button><button id="bOpz">Opzioni</button></header>
+<div id="filoBar" hidden role="status"><span id="filoTxt"></span><button id="filoVia">Cambia</button></div>
+<div id="scena"><canvas id="cielo" aria-hidden="true"></canvas><canvas id="cv" role="img" aria-label="Tabellone della tombola e urna di vetro con i numeri. Trascina per girare la vista."></canvas><div id="attesa">Preparo il tavolo…</div>
+<div id="auguri" role="status" hidden></div>
+<div id="fumetto" hidden></div>
+<div id="sfila" hidden></div>
+<div id="chiamata" aria-live="polite"><b id="cNum"></b><span id="cTxt">Tutto pronto: si comincia?</span></div></div>
+<div id="dock"><b id="chip" hidden></b><button id="estrai" class="oro">Estrai</button><button id="auto" aria-pressed="false">Auto</button><button id="ripeti">Ripeti</button><button id="annulla">Annulla</button></div>
+
+<section id="premi" class="band" aria-label="Premi"><div id="gara" hidden><h2 id="garaT"></h2><ul id="garaL"></ul></div><div id="listaPremi"></div><div id="vetrina"></div></section>
+
+<section id="partecipanti" class="band"><h2>Chi gioca</h2>
+<form id="nuovo" autocomplete="off"><div class="riga1"><label class="avaB"><span class="ava" id="visoP" style="--foglio:#ffc9d2">Foto</span><input type="file" id="fViso" accept="image/*" aria-label="Foto del giocatore"></label><input id="nome" maxlength="30" placeholder="Nome" aria-label="Nome del giocatore"><button class="oro">Aggiungi</button></div><button type="button" id="bScatta" class="oro grande">Scatta le cartelle</button><label class="foto">Foto già fatta<input type="file" id="fFoto" accept="image/*" multiple></label><button type="button" id="bMano">Scrivi i numeri</button><button type="button" id="bCaso">Cartella a caso</button></form>
+<p>Scrivi il nome e premi «Scatta le cartelle»: inquadra tutte quelle del giocatore e scatta. Le divido, leggo i numeri due volte e le metto in gioco da sole, senza consumare crediti. Per la foto del viso tocca il cerchio.</p>
+<div id="vuoto"><p>Ancora nessun partecipante. Per la foto: cartelle distese una accanto all'altra, luce buona, tutte intere nell'inquadratura e senza fagioli sopra.</p><button id="bTutti" class="oro" hidden></button> <button id="bProva">Prova con 3 partecipanti finti</button></div>
+<div id="gioc"></div></section>
+
+<section id="tab" class="band"><div id="due"><div><h2>Tabellone</h2><div id="griglia"></div></div><div><h2 id="quanti">Numeri usciti</h2><p id="ordine"></p><button id="nuovaP">Nuova partita</button></div></div></section>
+
 <dialog id="dCam" tabindex="-1" autofocus aria-label="Scatta le cartelle"><div id="cVis"><video id="cV" playsinline muted autoplay></video><div id="cFoto"></div></div><div id="cBar"><p id="cMsg" role="status"></p><div id="cDi"><input id="cNome" maxlength="30" placeholder="Di chi sono?" aria-label="Nome del giocatore" autocomplete="off"><div id="cChi" role="group" aria-label="Scegli il giocatore"></div></div><div id="cBot"><button id="cScatta" type="button" aria-label="Scatta"></button><label id="cNat" class="foto oro">Apri la fotocamera<input type="file" id="fScatto" accept="image/*" capture="environment"></label><button id="cVedi" type="button" class="oro" hidden></button><button id="cAltro" type="button">Altro giocatore</button><button id="cAncora" type="button">Altre cartelle</button><button id="cAnn" type="button" class="nudo">Togli queste</button><button id="cFine" type="button">Fatto</button><button id="cChiudi" type="button">Chiudi</button></div></div></dialog>
 <dialog id="dEd" aria-labelledby="edTit"><div class="dc"><h2 id="edTit">Controlla i numeri</h2><p id="edSub"></p><div id="foto"></div><label id="edDi">Di chi sono<input id="edNome" class="enome" maxlength="30" placeholder="Nome del giocatore"></label><div id="edChi" role="group" aria-label="Scegli il giocatore"></div><div id="edLista"></div><button id="edPiu" type="button">Altra cartella</button></div><div class="fine"><button id="edOk" class="oro">Metti in gioco</button><button id="edNo" class="nudo">Annulla</button></div></dialog>
 <dialog id="dVinci" aria-labelledby="vTit"><div class="dc"><h2 id="vTit"></h2><p id="vSub"></p><p id="vRima"></p><div id="vPista" hidden aria-hidden="true"></div><div id="vLista"></div></div><div class="fine"><button id="vOk" class="oro">Continua</button><button id="vNuova" class="oro" hidden>Gioca un'altra partita</button></div></dialog>
@@ -2038,13 +2133,13 @@ dialog::backdrop {
 <label>Estrazione automatica ogni<select id="oSec"><option value="5">5 secondi</option><option value="7">7 secondi</option><option value="10">10 secondi</option><option value="15">15 secondi</option></select></label>
 <label>Quanto parla<select id="oParla"><option value="tanto">Tanto</option><option value="poco">Poco</option><option value="numeri">Solo numeri</option></select></label>
 <p class="spiega">«Poco» dice i numeri e chi vince. «Solo numeri» dice i numeri e basta.</p>
-<label>Commentatore<span class="due"><select id="oTono"><option value="uomo">Lo zio del bar</option><option value="donna">Nonna ternana</option></select><button type="button" id="oSenti">Senti</button></span></label>
+<label class="largo">Chi presenta<span class="due"><select id="oTono"><option value="uomo">Presentatore</option><option value="donna">Presentatrice</option></select><button type="button" id="oSenti">Senti</button></span></label>
 <label>Battute su chi ha il numero<input type="checkbox" id="oRim"></label>
-<label>Presenta i giocatori all'inizio<input type="checkbox" id="oPres"></label>
+<label>Presenta i giocatori a ogni partita<input type="checkbox" id="oPres"></label>
 <label>Sfottò fra i giocatori<input type="checkbox" id="oSfo"></label>
 <label>Barzellette cortissime<input type="checkbox" id="oRide"></label>
 <label>Musica dance per chi vince<input type="checkbox" id="oMus"></label>
-<label>Suoni del panariello e delle vincite<input type="checkbox" id="oSuo"></label>
+<label>Suoni dell’urna e delle vincite<input type="checkbox" id="oSuo"></label>
 <label>Tombolino: premio anche alla seconda cartella piena<input type="checkbox" id="oTino"></label>
 <label>Prezzo di una cartella in euro (0 = senza premi)<input type="number" id="oPre" min="0" max="100" step="0.1" inputmode="decimal"></label><button type="button" id="oFull" hidden>Schermo intero, per la TV</button></div><div class="fine"><button id="oOk" class="oro">Fatto</button></div></dialog>
 <dialog id="dRit" aria-labelledby="rTit"><div class="dc"><h2 id="rTit">Centra il viso</h2><p>Trascina la foto e usa la barra per ingrandire.</p><canvas id="rCv" width="448" height="448"></canvas><input type="range" id="rZoom" min="1" max="5" step="0.01" value="1" aria-label="Ingrandisci"></div><div class="fine"><button id="rOk" class="oro">Usa questa foto</button><button id="rNo" class="nudo">Annulla</button></div></dialog>
@@ -2055,10 +2150,10 @@ dialog::backdrop {
 <div id="tvStrato" hidden><div id="tvInv"><div class="qr" id="tvQr"></div><div><h2>Prendi il telefono</h2><p>Apri la fotocamera e inquadra il codice.<br>Dal telefono metti i giocatori e fotografi le cartelle.</p><p class="cod" id="tvCod"></p><p id="tvTel"></p></div></div><div id="tvAng" hidden><div class="qr" id="tvQr2"></div><div><b id="tvCod2"></b><span id="tvTel2"></span></div></div><p id="tvOk" hidden>Premi OK per accendere la voce</p></div>
 <dialog id="dSi" aria-labelledby="sTit"><div class="dc"><h2 id="sTit"></h2><p id="sTxt"></p></div><div class="fine"><button id="sOk" class="oro"></button><button id="sNo" class="nudo">No, torna indietro</button></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="regole.js?v=9944fdb9"></script>
-<script src="qr.js?v=9944fdb9"></script>
-<script src="filo.js?v=9944fdb9"></script>
-<script src="cielo.js?v=9944fdb9"></script>
-<script src="gioco.js?v=9944fdb9"></script>
+<script src="regole.js?v=44a85057"></script>
+<script src="qr.js?v=44a85057"></script>
+<script src="filo.js?v=44a85057"></script>
+<script src="cielo.js?v=44a85057"></script>
+<script src="gioco.js?v=44a85057"></script>
 </body>
 </html>

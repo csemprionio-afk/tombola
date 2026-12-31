@@ -1,5 +1,5 @@
 const Cielo = /* @__PURE__ */ (() => {
-  const COL = ["#ffd02e", "#ff5a4d", "#7fd4ff", "#ff9ad5", "#a4f07a", "#ffffff", "#ffb347"], G = 26;
+  const COL = ["#ff5468", "#5aa2ff", "#ffc83d", "#2fe0b0", "#b57bff", "#ff8a2a", "#ffffff"], G = 26;
   let cv, x, W = 0, H = 0, k = 1, fondo = null, razzi = [], p = [], scritta = null, raf = 0, prima = 0, prossimo = 0, coda = 0, fermo = false, vede = true, limite = 420, lenti = 0, quadri = 0, passoMin = 30, stelle = [];
   const caso = (a, b) => a + Math.random() * (b - a), scegli = (l) => l[Math.floor(Math.random() * l.length)];
   function misura() {
@@ -75,7 +75,7 @@ const Cielo = /* @__PURE__ */ (() => {
     const c = document.createElement("canvas");
     c.width = W;
     c.height = H;
-    const f = c.getContext("2d"), u = Math.min(H * 0.34, W / 3.35), F = '"Bowlby One","Arial Black",sans-serif';
+    const f = c.getContext("2d"), u = Math.min(H * 0.34, W / 3.35), F = 'Unbounded,"Arial Black",sans-serif';
     f.textAlign = "center";
     f.textBaseline = "middle";
     const gr = f.createLinearGradient(0, H * 0.2, 0, H * 0.62);
@@ -83,9 +83,9 @@ const Cielo = /* @__PURE__ */ (() => {
     gr.addColorStop(0.5, "#ffd02e");
     gr.addColorStop(1, "#ff8a1f");
     f.fillStyle = gr;
-    f.font = `${u * 0.5}px ${F}`;
+    f.font = `800 ${u * 0.4}px ${F}`;
     f.fillText(q.su, W / 2, H * 0.4 - u * 0.52);
-    f.font = `${u}px ${F}`;
+    f.font = `800 ${u * 0.8}px ${F}`;
     f.fillText(q.giu, W / 2, H * 0.4 + u * 0.28);
     q.tela = c;
     const d = f.getImageData(0, 0, W, H).data, tutti = [], salto = Math.max(3, Math.round(u / 26));

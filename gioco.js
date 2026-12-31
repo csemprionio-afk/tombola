@@ -99,6 +99,7 @@ var _a;
     const g = S.gioc.find((g2) => g2.id === id);
     if (!g) return;
     scena == null ? void 0 : scena.primo(id);
+    if (n) $("fumetto").style.cssText = coloreN(n);
     $("fumetto").innerHTML = (n ? `<b>${n}</b>` : "") + (altro ? `<div class="sfida">${ava(g)}<b>${altro && n === 0 && testo.startsWith("Anche ") ? "e" : "contro"}</b>${ava(altro)}</div>` : scena ? "" : ava(g)) + `<p>${testo.split(" ").map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(" ")}</p>`;
     $("fumetto").hidden = false;
   }, viaPrimoPiano2 = function() {
@@ -148,14 +149,20 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
     const M = montepremi();
     $("listaPremi").innerHTML = P.map((p, i) => {
       const w = vinte[i];
-      return `<div class="${i === vinte.length && !finita() ? "corso" : ""}"><b>${p.nome}</b><span>${w ? esc(elenco(nomiDi(w))) + ` con ${con(w.numero)}` : i === vinte.length ? "In gioco adesso" : "Da vincere"}</span>${M ? `<span>${euro(M.quote[i])}${w && nomiDi(w).length > 1 ? ", " + euro(Math.floor(M.quote[i] / nomiDi(w).length)) + " a testa" : ""}</span>` : ""}${w && fattoDopo2(w, p).length ? `<small>Dopo: ${esc(elenco(fattoDopo2(w, p).map((g) => g.nome)))}</small>` : ""}</div>`;
+      return `<div class="${w ? "preso" : i === vinte.length && !finita() ? "corso" : ""}" style="${tinta([3, 1, 4, 5, 0, 2][i])}"><b>${p.nome}</b><span>${w ? esc(elenco(nomiDi(w))) + ` con ${con(w.numero)}` : i === vinte.length ? "In gioco adesso" : "Da vincere"}</span>${M ? `<span>${euro(M.quote[i])}${w && nomiDi(w).length > 1 ? ", " + euro(Math.floor(M.quote[i] / nomiDi(w).length)) + " a testa" : ""}</span>` : ""}${w && fattoDopo2(w, p).length ? `<small>Dopo: ${esc(elenco(fattoDopo2(w, p).map((g) => g.nome)))}</small>` : ""}</div>`;
     }).join("");
     document.querySelectorAll("#griglia i").forEach((e, i) => {
       e.className = usciti.has(i + 1) ? i + 1 === ult ? "si ult" : "si" : "";
     });
     $("quanti").textContent = S.estratti.length ? `Usciti ${S.estratti.length} su 90` : "Numeri usciti";
     $("ordine").innerHTML = S.estratti.length ? "Dal più recente: " + [...S.estratti].reverse().map((n, i) => i ? n : `<b>${n}</b>`).join(", ") : "Nessuno, per ora. Premi Estrai per cominciare.";
+    if (ult) $("chiamata").style.cssText = coloreN(ult);
     $("cNum").textContent = ult != null ? ult : "";
+    $("cNum").classList.remove("nuovo");
+    if (ultimoNuovo) {
+      void $("cNum").offsetWidth;
+      $("cNum").classList.add("nuovo");
+    }
     const r = ((_a2 = S.rima) == null ? void 0 : _a2.n) === ult && S.rima, chi = r && S.gioc.find((g) => g.id === r.g);
     if (chi) $("cTxt").innerHTML = ava(chi) + `<span>${esc(r.testo)}</span>`;
     else $("cTxt").textContent = ult ? ((_b = F.sopra) == null ? void 0 : _b[ult - 1]) ? F.sopra[ult - 1] : `Numero ${S.estratti.length} di 90` : "Tutto pronto: si comincia?";
@@ -290,6 +297,7 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
     daRidere = zitto = 0;
     ultimoTipo = "";
     viaPrimoPiano2();
+    presentati = false;
     if (nuove) for (const g of S.gioc) g.cartelle = [];
     salva();
     disegnaGiocatori2();
@@ -298,9 +306,16 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
       toast2("Giocatori pronti: fotografa le cartelle nuove di ognuno.");
       $("partecipanti").scrollIntoView({ behavior: calmo ? "auto" : "smooth" });
     } else {
-      if (tanto()) Audio3.parla("v_rivincita");
       toast2("Si rigioca: stessi giocatori, stesse cartelle.");
       scrollTo({ top: 0, behavior: calmo ? "auto" : "smooth" });
+      if (S.opz.pres && S.gioc.some((g) => g.cartelle.length)) {
+        occupato = true;
+        presentazione("v_rivincita").catch((e) => console.warn(e)).finally(() => {
+          occupato = false;
+          bottoni2();
+          if (autoOn) estrai();
+        });
+      } else if (tanto()) Audio3.parla("v_rivincita");
     }
   }, prossimoNome2 = function() {
     for (let i = 1; ; i++) if (!trova("Giocatore " + i)) return "Giocatore " + i;
@@ -403,7 +418,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     } catch {
     }
     S = sano2(x);
-    $("griglia").innerHTML = Array.from({ length: 90 }, (_, i) => `<i>${i + 1}</i>`).join("");
+    $("griglia").innerHTML = Array.from({ length: 90 }, (_, i) => `<i style="${coloreN(i + 1)}">${i + 1}</i>`).join("");
     const b = S.bozza;
     S.bozza = null;
     disegnaGiocatori2();
@@ -418,7 +433,8 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
   const euro = (c) => (c / 100).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
   const attendi = (ms) => new Promise((r) => setTimeout(r, ms));
   const calmo = matchMedia("(prefers-reduced-motion:reduce)").matches;
-  const FOGLI = ["#ffc9d2", "#bfe0ff", "#fff0a8", "#cdeec2", "#e2d0ff", "#ffd9b0", "#c4f0ec", "#f1f1f1"];
+  const FOGLI = ["#ffb3c0", "#a9cdff", "#ffe08a", "#9ee8cf", "#d5b5ff", "#ffc896", "#a6ecf2", "#e9e4fb"];
+  const TINTE = ["#ff5468", "#3d8bff", "#ffc83d", "#23c79a", "#a45cff", "#ff8a2a"], blocco = (n) => Math.floor((n - 1) / 30) * 2 + ((n - 1) % 10 > 4 ? 1 : 0), tinta = (i) => `--t:${TINTE[i]};--i:${i === 0 || i === 1 || i === 4 ? "#fff" : "#170b38"}`, coloreN = (n) => tinta(blocco(n));
   const FOTO_OK = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
   const CHIAVE = "tombola-3d-v1";
   const vuoto = () => ({ gioc: [], estratti: [], opz: { sec: 7, voce: true, tono: "uomo", parla: "tanto", rime: true, sfotti: true, ride: true, pres: true, musica: true, suoni: true, tino: false, prezzo: 0 }, seq: 1, bozza: null, rima: null });
@@ -443,6 +459,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
   let tavoloVisto = true;
   const chip = () => {
     $("chip").textContent = $("cNum").textContent;
+    $("chip").style.cssText = $("chiamata").style.cssText;
     $("chip").hidden = tavoloVisto || !$("cNum").textContent;
   };
   try {
@@ -596,12 +613,13 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
       const T = ctx.currentTime, s = [523, 659, 784, 1047, 784, 1047, 1319, 1568];
       for (let i = 0; i < 3 + Math.min(liv, 5); i++) nota(s[i], T + i * 0.12, 0.5);
     }
+    const BRANI = [{ da: 0, lungo: 29.53846, bpm: 130 }, { da: 29.78846, lungo: 30.72, bpm: 125 }, { da: 60.75846, lungo: 31.47542, bpm: 122 }];
     let disco = null, brano = null, vuoleMusica = 0;
-    async function musica(da = 0) {
+    async function musica(quale = 0, vol = 0.6) {
       if (ruolo === "tel") return;
-      const t = ++vuoleMusica;
+      const t = ++vuoleMusica, B = BRANI[quale];
       fermaMusica(0.1, false);
-      if (!S.opz.musica || !ctx) return;
+      if (!S.opz.musica || !S.opz.suoni && vol < 0.5 || !ctx) return;
       if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {
       }), attendi(700)]);
       if (t !== vuoleMusica || ctx.state !== "running") return;
@@ -609,7 +627,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
         brano != null ? brano : brano = await new Promise(async (si, no) => {
           var _a2;
           try {
-            const p = ctx.decodeAudioData(await (await fetch("dance.mp3")).arrayBuffer(), si, no);
+            const p = ctx.decodeAudioData(await (await fetch("dance2.mp3")).arrayBuffer(), si, no);
             (_a2 = p == null ? void 0 : p.catch) == null ? void 0 : _a2.call(p, no);
           } catch (e) {
             no(e);
@@ -619,13 +637,13 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
         const s = ctx.createBufferSource(), v = ctx.createGain();
         s.buffer = brano;
         s.loop = true;
-        s.loopStart = 0;
-        s.loopEnd = Math.min(30, brano.duration);
+        s.loopStart = B.da + 0.06;
+        s.loopEnd = Math.min(B.da + 0.06 + B.lungo, brano.duration);
         v.gain.value = 1e-4;
         s.connect(v).connect(ctx.destination);
-        s.start(0, da);
-        v.gain.setTargetAtTime(parlando ? 0.16 : 0.6, ctx.currentTime, 0.08);
-        disco = { s, v };
+        s.start(0, B.da + (B.da ? 0.06 : 0));
+        v.gain.setTargetAtTime(parlando ? vol * 0.3 : vol, ctx.currentTime, 0.08);
+        disco = { s, v, vol };
       } catch {
         brano = null;
       }
@@ -645,9 +663,9 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     let parlando = false;
     const abbassa = (si) => {
       parlando = si;
-      if (disco) disco.v.gain.setTargetAtTime(si ? 0.16 : 0.6, ctx.currentTime, 0.12);
+      if (disco) disco.v.gain.setTargetAtTime(si ? disco.vol * 0.3 : disco.vol, ctx.currentTime, 0.12);
     };
-    return { sblocca, parla, prepara: prepara2, acceso: () => (ctx == null ? void 0 : ctx.state) === "running", zitto: zitto2, scuoti, festa, musica, fermaMusica, dormi: () => {
+    return { sblocca, parla, prepara: prepara2, bpm: (i) => BRANI[i].bpm, ha: (k) => !!dove(k), acceso: () => (ctx == null ? void 0 : ctx.state) === "running", zitto: zitto2, scuoti, festa, musica, fermaMusica, dormi: () => {
       var _a2;
       try {
         (_a2 = ctx == null ? void 0 : ctx.suspend) == null ? void 0 : _a2.call(ctx).catch(() => {
@@ -695,7 +713,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
   };
   const ava = (g, c = "") => `<span class="ava ${c}" style="--foglio:${foglioDi(g.id)}">${g.foto ? `<img src="${g.foto}" alt="">` : esc(iniziali(g.nome))}</span>`;
   const foglioDi = (id) => FOGLI[Math.max(0, S.gioc.findIndex((g) => g.id === id)) % FOGLI.length];
-  const celle = (c, rv) => c.righe.map((r, i) => Regole.disponi(r).map((n) => n === null ? '<i class="v"></i>' : `<i data-n="${n}"${rv === i || rv === "tutte" ? ' class="vinta"' : ""}>${n}</i>`).join("")).join("");
+  const celle = (c, rv) => c.righe.map((r, i) => Regole.disponi(r).map((n) => n === null ? '<i class="v"></i>' : `<i data-n="${n}" style="${coloreN(n)}"${rv === i || rv === "tutte" ? ' class="vinta"' : ""}>${n}</i>`).join("")).join("");
   const con = (n) => n === 1 || n === 8 || n === 11 || n > 79 && n < 90 ? "l'" + n : "il " + n;
   const maiu = (s) => s[0].toUpperCase() + s.slice(1);
   const nomiDi = (w) => [...new Set(w.v.map((x) => x.g))].map((id) => {
@@ -715,34 +733,52 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
   };
   const nuvola = (t, cl = "", capo = "") => () => {
     scena == null ? void 0 : scena.torna();
+    if (S.estratti.length) $("fumetto").style.cssText = coloreN(S.estratti.at(-1));
     $("fumetto").innerHTML = `${capo}<p class="${cl}">${t.split(" ").map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(" ")}</p>`;
     $("fumetto").hidden = false;
   };
-  let presenta = null;
-  async function presentazione() {
+  let presenta = null, presentati = false;
+  async function presentazione(...prima) {
     const lista = S.gioc.filter((g) => g.cartelle.length);
     if (!lista.length) return;
+    presentati = true;
     let salta = false;
     presenta = () => {
       salta = true;
       Audio3.zitto();
     };
     bottoni2();
-    $("cTxt").textContent = "Ecco i giocatori";
+    viaPrimoPiano2();
+    $("cNum").textContent = "";
+    $("cTxt").textContent = "Ecco i giocatori!";
+    document.documentElement.classList.add("annuncio");
+    const el = $("sfila"), voce = S.opz.voce && S.opz.parla !== "numeri", entro = (p) => Promise.race([p, attendi(9e3)]), punti = (i) => lista.length < 25 ? `<div class="contaG">${lista.map((_, j) => `<i class="${j <= i ? "si" : ""}"></i>`).join("")}</div>` : "";
     try {
-      await Audio3.parla(pesca2(["v_inizio", "v_inizio2", "v_inizio3"].map((k) => ["", k]))[1], "v_gioca");
-      for (const g of lista) {
+      if (voce) Audio3.musica(1, 0.42);
+      if (voce) await entro(Audio3.parla(...prima, pesca2(["v_inizio", "v_inizio2", "v_inizio3"].map((k) => ["", k]))[1]));
+      else await attendi(500);
+      for (const [i, g] of lista.entries()) {
         if (salta) break;
-        const k = nomeNoto(g.nome);
-        primoPiano2(g.id, g.nome + "!");
-        await Promise.all([k ? Audio3.parla("a_" + k) : null, attendi(k ? 1250 : 1e3)]);
+        const k = nomeNoto(g.nome), e = k && lista.length < 9 ? [0, 1].map((j) => `e_${k}_${j}`).filter(Audio3.ha) : [], c = e.length ? scegli(e) : k ? "a_" + k : null, n = g.cartelle.length;
+        el.style.cssText = tinta(i % 6);
+        el.innerHTML = `${punti(i)}<b class="nomeG">${esc(g.nome)}</b><span class="fraseG">${n === 1 ? "Gioca con 1 cartella" : `Gioca con ${n} cartelle`}</span>`;
+        el.hidden = false;
+        scena == null ? void 0 : scena.primo(g.id);
+        await Promise.all([c && voce ? entro(Audio3.parla(c)) : null, attendi(c && voce ? 1300 : 1700)]);
       }
+      el.hidden = true;
+      scena == null ? void 0 : scena.torna();
+      if (!salta && voce) await entro(Audio3.parla(scegli(["v_gioca", "v_gioca2"].filter(Audio3.ha))));
     } finally {
       presenta = null;
+      document.documentElement.classList.remove("annuncio");
+      el.hidden = true;
+      el.innerHTML = "";
+      Audio3.fermaMusica(1.2);
       viaPrimoPiano2();
-      bottoni2();
+      aggiorna2();
     }
-    if (!salta) await attendi(500);
+    if (!salta) await attendi(400);
   }
   let sveglia = null;
   async function tieniAcceso(si) {
@@ -774,7 +810,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     bottoni2();
     const inizio = Date.now();
     try {
-      if (!S.estratti.length && tanto() && S.opz.pres && S.gioc.some((g) => g.cartelle.length)) await presentazione();
+      if (!S.estratti.length && !presentati && S.opz.pres) await presentazione();
       viaPrimoPiano2();
       const usciti = new Set(S.estratti), dentro = [];
       for (let n2 = 1; n2 < 91; n2++) if (!usciti.has(n2)) dentro.push(n2);
@@ -832,6 +868,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
   let tardiDetti = 0;
   const mischiaPesi = (l) => l.map((x) => [x, -Math.log((Regole.caso(9999) + 1) / 1e4) / x[1]]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
   async function annuncia(nuove) {
+    var _a2;
     const w = nuove.at(-1), P = Regole.premi(S.opz.tino), p = P.find((x) => x.id === w.premio), chi = nomiDi(w), M = montepremi(), fine = finita();
     $("vTit").textContent = p.nome + "!";
     const q = M && M.quote[P.indexOf(p)];
@@ -859,8 +896,10 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     Cielo.raffica(p.k > 5 ? 22 : 10);
     scena == null ? void 0 : scena.festa(p.k, ids);
     Audio3.festa(P.indexOf(p));
-    Audio3.musica(p.k === 15 ? 0 : p.k > 3 ? 22.5 : 7.5);
-    scena == null ? void 0 : scena.disco(true);
+    const pezzo = p.k === 15 ? 0 : (_a2 = [2, 1, 0, 1][P.indexOf(p)]) != null ? _a2 : 2;
+    $("dVinci").style.setProperty("--b", 60 / Audio3.bpm(pezzo) + "s");
+    Audio3.musica(pezzo);
+    scena == null ? void 0 : scena.disco(true, Audio3.bpm(pezzo));
     if (scena && !calmo) {
       scena.primo(ids[0], true);
       await attendi(1500);
@@ -1854,7 +1893,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
           Cielo.raffica(16);
         };
         T = setTimeout(via, 9e3);
-        Promise.race([((_a2 = document.fonts) == null ? void 0 : _a2.load) ? document.fonts.load('40px "Bowlby One"', "Buon 2027").catch(() => {
+        Promise.race([((_a2 = document.fonts) == null ? void 0 : _a2.load) ? document.fonts.load("800 40px Unbounded", "Buon 2027").catch(() => {
         }) : null, attendi(1500)]).then(parti);
         for (const k of ["pointerdown", "keydown"]) addEventListener(k, via, { once: true, capture: true });
       }
@@ -2545,7 +2584,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     document.documentElement.classList.add("piatto");
     $("attesa").hidden = true;
   };
-  import("./scena.js?v=9944fdb9").then((m) => m.crea($("cv"), calmo)).then((s) => {
+  import("./scena.js?v=44a85057").then((m) => m.crea($("cv"), calmo)).then((s) => {
     scena = s;
     $("attesa").hidden = true;
     disegnaGiocatori2();

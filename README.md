@@ -13,4 +13,4 @@ Il gioco chiama i numeri, legge le cartelle dalle foto e festeggia chi vince.
 
 Le foto si leggono sul telefono. Fra telefono e TV i messaggi passano, cifrati, da servizi pubblici di inoltro.
 
-Librerie: three.js e qrcode-generator (MIT). Caratteri: Bowlby One e Figtree (OFL).
+Librerie: three.js e qrcode-generator (MIT). Caratteri: Unbounded e Figtree (OFL).
