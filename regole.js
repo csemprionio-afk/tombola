@@ -64,6 +64,17 @@ const Regole = /* @__PURE__ */ (() => {
     }
     return { i: -1, v: [] };
   }
+  const ENTRO = 55;
+  function estratto(usciti, ritardatari) {
+    const us = new Set(usciti), tardi = [], altri = [];
+    for (let n = 1; n < 91; n++) if (!us.has(n)) (ritardatari.has(n) ? tardi : altri).push(n);
+    const posti = ENTRO - usciti.length, l = !altri.length || posti > 0 && tardi.length && caso(posti) < tardi.length ? tardi : posti > 0 && tardi.length ? altri : [...tardi, ...altri];
+    return l[caso(l.length)];
+  }
+  const ritardi = (rimasti) => {
+    const u = rimasti.slice(-2);
+    return new Set(u.length < 2 ? [] : u[0].filter((n) => u[1].includes(n)));
+  };
   function decisivi(giocatori, p, usciti, piene) {
     const m = /* @__PURE__ */ new Map(), metti = (n, id) => {
       if (!m.has(n)) m.set(n, /* @__PURE__ */ new Set());
@@ -259,6 +270,6 @@ const Regole = /* @__PURE__ */ (() => {
     q[4] += tot - q.reduce((a, b) => a + b, 0);
     return { tot, quote: q };
   }
-  return { premi, tabellone, vincite, manca, decisivi, probabilita, calcolo, esitoSfida, controlla, disponi, caso, mescola, cartellaACaso, daFoto, montepremi };
+  return { premi, tabellone, vincite, manca, decisivi, probabilita, calcolo, esitoSfida, estratto, ritardi, controlla, disponi, caso, mescola, cartellaACaso, daFoto, montepremi };
 })();
 if (typeof module !== "undefined") module.exports = Regole;

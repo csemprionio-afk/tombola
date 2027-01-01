@@ -24,7 +24,7 @@ var _a;
     for (const k in s.opz) if (typeof ((_a2 = x.opz) == null ? void 0 : _a2[k]) === typeof s.opz[k]) s.opz[k] = x.opz[k];
     const ids = (l) => Array.isArray(l) ? l.map(String) : [];
     if (Array.isArray(x.sfide)) s.sfide = x.sfide.filter((f) => f && Number.isInteger(f.i) && f.i >= 0 && f.i <= s.estratti.length).slice(0, 8).map((f) => f.t === "q" ? { t: "q", i: f.i, p: ids(f.p), d: ids(f.d) } : { t: "d", i: f.i, a: String(f.a), b: String(f.b) });
-    if (Array.isArray(x.albo)) s.albo = x.albo.filter((a) => a && a.t > Date.now() - 16 * 36e5 && Array.isArray(a.p)).slice(-40).map((a) => ({ t: +a.t, p: a.p.filter((q) => Array.isArray(q) && Array.isArray(q[1])).map((q) => [String(q[0]), q[1].map(String)]) }));
+    if (Array.isArray(x.albo)) s.albo = x.albo.filter((a) => a && a.t > Date.now() - 16 * 36e5 && Array.isArray(a.p)).slice(-40).map((a) => ({ t: +a.t, ...Array.isArray(a.f) ? { f: a.f.filter((n) => Number.isInteger(n) && n > 0 && n < 91) } : {}, p: a.p.filter((q) => Array.isArray(q) && Array.isArray(q[1])).map((q) => [String(q[0]), q[1].map(String)]) }));
     s.seq = Number.isInteger(x.seq) ? x.seq : 9999;
     if (x.rima && x.rima.n === s.estratti.at(-1) && Array.isArray(x.rima.voce) && !x.rima.voce.some((k) => String(k).startsWith("r_"))) s.rima = { n: x.rima.n, g: String(x.rima.g), testo: String(x.rima.testo), voce: x.rima.voce };
     if (s.opz.tono !== "donna") s.opz.tono = "uomo";
@@ -536,7 +536,7 @@ ${g.id === "T" ? "" : `<details data-g="${esc(g.id)}"${aperti.has(g.id) || !g.ca
     if (ruolo === "tel") return Rete.cmd(nuove ? "nuove" : "rivincita");
     ferma2();
     Audio3.zitto();
-    if (vinte.length) S.albo = [...S.albo, { t: Date.now(), p: albino() }].slice(-40);
+    if (vinte.length) S.albo = [...S.albo, { t: Date.now(), p: albino(), ...vinte.some((w) => w.premio === "tombola") ? { f: Array.from({ length: 90 }, (_, i) => i + 1).filter((n) => !S.estratti.includes(n)) } : {} }].slice(-40);
     S.sfide = [];
     capoT = null;
     sorpassi = 0;
@@ -1155,9 +1155,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     try {
       if (!S.estratti.length && !presentati && S.opz.pres) await presentazione();
       viaPrimoPiano2();
-      const usciti = new Set(S.estratti), dentro = [];
-      for (let n2 = 1; n2 < 91; n2++) if (!usciti.has(n2)) dentro.push(n2);
-      const n = dentro[Regole.caso(dentro.length)], primaV = vinte.length;
+      const n = Regole.estratto(S.estratti, Regole.ritardi(S.albo.filter((a) => a.f).map((a) => a.f))), primaV = vinte.length;
       Audio3.zitto();
       $("cNum").textContent = "";
       const T = teso2();
@@ -2983,7 +2981,7 @@ ${c.righe.map((r, y) => `<div class="riga">${r.map((n, x) => `<input data-k="${y
     document.documentElement.classList.add("piatto");
     $("attesa").hidden = true;
   };
-  import("./scena.js?v=40ecc421").then((m) => m.crea($("cv"), calmo)).then((s) => {
+  import("./scena.js?v=bf689816").then((m) => m.crea($("cv"), calmo)).then((s) => {
     scena = s;
     $("attesa").hidden = true;
     disegnaGiocatori2();
